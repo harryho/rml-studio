@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>com.rm</groupId>
+  <name>RML Studio</name>
+  <description>RML Studio (RMLS) — a Java Swing machine-learning workbench driving R via Rserve</description>
+  <artifactId>rmls</artifactId>
+  <version>1.0.0</version>
+  <packaging>jar</packaging>
+  <properties>
+    <maven.compiler.release>25</maven.compiler.release>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+  </properties>
+  <dependencies>
+    <!-- K-12: log4j-1.x API drop-in; bootstrap.sh copies the jar into thirdparty/ so it ships -->
+    <dependency><groupId>ch.qos.reload4j</groupId><artifactId>reload4j</artifactId><version>1.2.25</version></dependency>
+    <!-- probe ITs compile and run via explicit -Dtest= (F1) -->
+    <dependency><groupId>org.junit.jupiter</groupId><artifactId>junit-jupiter</artifactId><version>5.10.2</version><scope>test</scope></dependency>
+    <!-- vendored jars, installed into rm/rm/.m2 by bootstrap.sh (names per Appendix E) -->
+    <dependency><groupId>com.thirdparty</groupId><artifactId>jgraph</artifactId><version>1.0</version></dependency>
+    <dependency><groupId>com.thirdparty</groupId><artifactId>l2fprod-common-all</artifactId><version>1.0</version></dependency>
+    <dependency><groupId>com.thirdparty</groupId><artifactId>l2fprod-common-buttonbar</artifactId><version>1.0</version></dependency>
+    <dependency><groupId>com.thirdparty</groupId><artifactId>l2fprod-common-directorychooser</artifactId><version>1.0</version></dependency>
+    <dependency><groupId>com.thirdparty</groupId><artifactId>l2fprod-common-fontchooser</artifactId><version>1.0</version></dependency>
+    <dependency><groupId>com.thirdparty</groupId><artifactId>l2fprod-common-outlookbar</artifactId><version>1.0</version></dependency>
+    <dependency><groupId>com.thirdparty</groupId><artifactId>l2fprod-common-sandbox</artifactId><version>1.0</version></dependency>
+    <dependency><groupId>com.thirdparty</groupId><artifactId>l2fprod-common-shared</artifactId><version>1.0</version></dependency>
+    <dependency><groupId>com.thirdparty</groupId><artifactId>l2fprod-common-sheet</artifactId><version>1.0</version></dependency>
+    <dependency><groupId>com.thirdparty</groupId><artifactId>l2fprod-common-springrcp</artifactId><version>1.0</version></dependency>
+    <dependency><groupId>com.thirdparty</groupId><artifactId>l2fprod-common-tasks</artifactId><version>1.0</version></dependency>
+    <dependency><groupId>com.thirdparty</groupId><artifactId>l2fprod-common-totd</artifactId><version>1.0</version></dependency>
+    <dependency><groupId>com.thirdparty</groupId><artifactId>tinylaf</artifactId><version>1.0</version></dependency>
+    <dependency><groupId>com.thirdparty</groupId><artifactId>IKExpression2.0</artifactId><version>1.0</version></dependency>
+    <dependency><groupId>com.thirdparty</groupId><artifactId>swing-layout</artifactId><version>1.0</version></dependency>
+    <dependency><groupId>com.thirdparty</groupId><artifactId>grappa1_2</artifactId><version>1.0</version></dependency>
+    <!-- REngine + Rserve client: no dependency — vendored sources under src/main/java/org/rosuda/REngine -->
+  </dependencies>
+  <build>
+    <finalName>rmls-1.0.0</finalName>
+    <plugins>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId><artifactId>maven-jar-plugin</artifactId><version>3.4.1</version>
+        <configuration>
+          <archive><manifest>
+            <mainClass>com.rm.app.Main</mainClass>
+            <addClasspath>true</addClasspath><classpathPrefix>thirdparty/</classpathPrefix>
+          </manifest></archive>
+        </configuration>
+      </plugin>
+      <!-- surefire: default includes only — *ProbeIT classes are NOT run by `package`;
+           probes execute via explicit -Dtest= (T3.2, T4.3, §Verification).
+           NOTE: build-helper-maven-plugin install-file does NOT exist (Verified BUILD FAILURE,
+           Maven 3.9.9 / JDK 25) — thirdparty installation happens in bootstrap.sh, BEFORE the
+           reactor, into the project-local repo rm/rm/.m2. -->
+    </plugins>
+  </build>
+</project>

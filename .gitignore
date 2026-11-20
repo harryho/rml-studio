@@ -1,0 +1,12 @@
+# build
+target/
+dist-win/
+*-win.jar
+
+# runtime state (created by the app)
+logs/
+cache/
+
+# dev
+.m2/
+*.log

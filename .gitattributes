@@ -1,0 +1,10 @@
+* text=auto
+*.java text
+*.cmd text eol=crlf
+*.sh text eol=lf
+*.rmls binary
+*.png binary
+*.gif binary
+*.jpg binary
+*.ico binary
+*.jar binary
