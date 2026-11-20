@@ -34,10 +34,13 @@ jobs:
         run: src\rmls\bootstrap.bat
         shell: cmd
 
-      - name: Build
-        run: mvn -f src\rmls\pom.xml -B package
+      - name: Build (engine-free)
+        # bootstrap.bat installs com.thirdparty into the module-local repo; the
+        # reactor must be pointed at it or every vendored dependency fails to
+        # resolve (build-win.cmd has always passed this flag).
+        run: mvn -f src\rmls\pom.xml -Dmaven.repo.local=src\rmls\.m2 -B package
         shell: cmd
 
       - name: Probe suite (full, verify)
-        run: mvn -f src\rmls\pom.xml -B verify
+        run: mvn -f src\rmls\pom.xml -Dmaven.repo.local=src\rmls\.m2 -B verify
         shell: cmd
