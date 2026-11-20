@@ -68,9 +68,9 @@ Rscript src\rmls\src\main\r\setup-r-packages.R
 `src\rmls\data\my\` ships four flows that run without any manual configuration:
 **alumni**, **Audit**, **Enquirer** and **X4capital**. Open a flow from the tree,
 press ▶, and the log pane shows the imported data, the fitted model, and the
-threshold verdicts. The data files live beside them in `data\my\`; the import
-components reference them by absolute path, so on another machine re-point the
-import component once (relative-path resolution is the first roadmap item).
+threshold verdicts. The data files live beside them in `data\my\`, and the flows reference
+them by portable relative paths resolved against the application root —
+the demos run untouched on any machine.
 
 ## Run the tests
 
@@ -79,12 +79,14 @@ I/O persistence, OLS/GLM/GLS/SEM estimations, 12 evaluation statistics, explanat
 flow validation) asserting era-recorded values.
 
 ```bat
-mvn -f src\rmls\pom.xml -Dtest=BridgeProbeIT test
-mvn -f src\rmls\pom.xml -Dtest=FamilyProbeIT,EvalProbeIT,ExplainProbeIT,RmlsProbeIT,ImportProbeIT,FlowProbeIT,TextWindowProbeIT,LogProbeIT test
+mvn -f src\rmls\pom.xml -B verify
 ```
 
-The estimation probes need R + the pinned packages (`R_LIBS_USER` must point at the
-library created by the setup script). `mvn package` alone builds without R.
+One command runs all 42 rows (the failsafe plugin binds `*ProbeIT` to
+`verify`; `mvn package` stays engine-free). The estimation probes need R +
+Rserve + the pinned packages from `setup-r-packages.R` — make sure
+`R_LIBS_USER` points at the library the setup script created. Skip probes
+locally with `-DskipITs`; CI runs the full suite on its own runner.
 
 ## Repository layout
 
@@ -105,8 +107,10 @@ library created by the setup script). `mvn package` alone builds without R.
 
 The codebase is being modernized in deliberate phases (tracking in this order):
 
-1. **Portability** — resolve demo data relative to the application root; retire the
-   absolute-path imports.
+1. **Portability** — ~~resolve demo data relative to the application root~~
+   **done**: flows ship relative paths (`data/my/…`), resolved against the
+   application root (jar location, `RMLS_HOME` override, CWD fallback) at
+   import time; a fresh image on any machine runs the demos untouched.
 2. **Defect ledger** — fix the parameter-dialog null-write hazard (opening a dialog
    and confirming clears pre-written variable lists in the live graph).
 3. **Walkthrough completion** — exercise the low-traffic surfaces carried from the

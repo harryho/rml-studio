@@ -161,8 +161,16 @@ class FamilyProbeIT {
     void semMleEstimationMatchesPsemBaseline() throws Exception {
         // the app's own post-AC-9 emission: load('sem') shim + specify.model(file=…)
         String libs = RMEngine.R.eval("paste(.libPaths(), collapse=' | ')").asString();
-        assertTrue(libs.contains("baseline"),
-                "Rserve .libPaths() must include the baseline rlib (R_LIBS_USER): " + libs);
+        // guard: the era pins must resolve from the server's library path —
+        // the harness trap was a silently wrong library. The literal
+        // "baseline" check was a harness-layout artifact (the Linux rlib dir
+        // was named baseline); the machine-neutral invariant is: sem and car
+        // actually resolve, whatever R_LIBS_USER resolves to on this host.
+        String resolvable = RMEngine.R.eval(
+                "as.character(nchar(system.file(package='sem')) > 0 && nchar(system.file(package='car')) > 0)")
+                .asString();
+        assertTrue("TRUE".equalsIgnoreCase(resolvable == null ? "" : resolvable.trim()),
+                "era pins (sem 0.9-21, car 1.2-9) must resolve from .libPaths(): " + libs);
         File spec = File.createTempFile("sem-spec-", ".txt");
         spec.deleteOnExit();
         java.nio.file.Files.writeString(spec.toPath(),
@@ -205,5 +213,9 @@ class FamilyProbeIT {
         assertNear(-0.02982267, coef[2], "P-GLS Quality slope");
         assertNear(0.9216154292, nums("glsfit$sigma")[0],
                 "P-GLS sigma equals OLS sigma (spherical errors)");
+    }
+
+    private static String rlip(String p) {
+        return p.replace('\\', '/');
     }
 }

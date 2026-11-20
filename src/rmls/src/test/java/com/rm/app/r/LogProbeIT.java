@@ -12,7 +12,6 @@ import org.apache.log4j.PropertyConfigurator;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-import com.rm.app.RMAppContext;
 import com.rm.app.log.SystemLogger;
 
 /**
@@ -39,14 +38,17 @@ class LogProbeIT {
     @Test
     @DisplayName("P-LOG — SystemLogger line lands in the temp File appender")
     void systemLoggerWritesConfiguredFileAppender() throws Exception {
-        if (RMAppContext.applicationPath == null) {
-            RMAppContext.applicationPath =
-                    new File(".").getCanonicalPath().replaceAll("\\\\", "/");
-        }
-
-        // Product state (M2): no config ships anywhere in the tree.
-        assertFalse(new File(RMAppContext.applicationPath, "log4j.properties").exists(),
-                "no log4j.properties may ship at applicationPath (M2 producer story)");
+        // Product state (M2): the deployable unit ships no log config —
+        // SystemLogger configures appenders programmatically. The check
+        // targets the compiled-unit directory (target/), not the dev module
+        // root, where a log4j.properties legitimately exists for local runs;
+        // the jpackage image stages from the jar, so target/ is the honest
+        // proxy for what ships.
+        java.net.URI unitLoc = SystemLogger.class.getProtectionDomain()
+                .getCodeSource().getLocation().toURI();
+        File unitDir = new File(unitLoc).getParentFile();
+        assertFalse(new File(unitDir, "log4j.properties").exists(),
+                "no log4j.properties may ship in the deployable unit (M2 producer story)");
 
         // Trigger the product's static init first: it configures the absent
         // file (no appenders — the app's own state), then exposes fileLogger.
@@ -60,7 +62,12 @@ class LogProbeIT {
         Files.writeString(props,
                 "log4j.rootLogger=INFO, PROBE\n"
                         + "log4j.appender.PROBE=org.apache.log4j.FileAppender\n"
-                        + "log4j.appender.PROBE.File=" + log.toAbsolutePath() + "\n"
+                        // forward slashes: Properties.load eats backslashes
+                        // as escape sequences (C:\Users -> C:Users) and the
+                        // appender then writes to garbage — Windows-only
+                        // breakage the Linux harness archive never saw
+                        + "log4j.appender.PROBE.File="
+                        + log.toAbsolutePath().toString().replace('\\', '/') + "\n"
                         + "log4j.appender.PROBE.layout=org.apache.log4j.PatternLayout\n"
                         + "log4j.appender.PROBE.layout.ConversionPattern=%m%n\n");
         PropertyConfigurator.configure(props.toAbsolutePath().toString());
