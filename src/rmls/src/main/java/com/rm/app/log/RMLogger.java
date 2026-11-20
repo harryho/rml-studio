@@ -46,7 +46,11 @@ public class RMLogger {
 	 */
 	public static void debug(String msg) {
 		if (isDebug) {
-			System.out.println("Debug:  " + msg);
+			// stdout vanishes under the jpackage GUI launcher (stderr has no
+			// console to attach to) — debug output must live in the session
+			// log to be worth anything in the packaged app (P7 lesson: run
+			// failures were undebuggable until the stack reached the file).
+			SystemLogger.fileLogger.debug(msg == null ? null : "Debug:  " + msg);
 		}
 	}
 
