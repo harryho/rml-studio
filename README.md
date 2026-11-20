@@ -78,15 +78,16 @@ the demos run untouched on any machine.
 
 ## Run the tests
 
-The suite is a golden-master backbone: 42 probe rows (bridge, console round-trip,
+The suite is a golden-master backbone: 49 probe rows (bridge, console round-trip,
 I/O persistence, OLS/GLM/GLS/SEM estimations, 12 evaluation statistics, explanations,
-flow validation) asserting era-recorded values.
+flow validation, plus 7 portability rows for the application root) asserting
+era-recorded values.
 
 ```bat
 mvn -f src\rmls\pom.xml -Dmaven.repo.local=src\rmls\.m2 -B verify
 ```
 
-One command runs all 42 rows (the failsafe plugin binds `*ProbeIT` to
+One command runs all 49 rows (the failsafe plugin binds `*ProbeIT` to
 `verify`; `mvn package` stays engine-free). The estimation probes need R +
 Rserve + the pinned packages from `setup-r-packages.R` — make sure
 `R_LIBS_USER` points at the library the setup script created. Skip probes
@@ -110,7 +111,7 @@ behave the same way. Set `RMLS_HOME` to point the app at a different root.
 | `src/rmls/data/` | Runnable demo flows and their datasets (`my/`, `myd/`) |
 | `src/rmls/Test/` | Golden flow fixtures used by the persistence probes |
 | `src/rmls/src/main/r/` | R package setup script (era pins) |
-| `src/rmls/src/test/` | The probe suite (42 golden-master rows) |
+| `src/rmls/src/test/` | The probe suite (49 rows, run by `mvn verify`) |
 | `src/rmls/build-win.cmd` | Windows build + jpackage app-image packaging |
 | `tools/` | Development helpers (artwork generator) |
 | `.github/workflows/` | CI: build and test on Windows runners (manual trigger) |
