@@ -1,0 +1,20 @@
+REngine — Java client for R (part of the Rserve project)
+=========================================================
+
+This directory contains the vendored source of the `org.rosuda.REngine`
+package, redistributed from the 2008 r-java-ml-statistics-prototype
+prototype, which bundled the REngine distribution of that era (upstream:
+https://www.rforge.net/Rserve/, author Simon Urbanek). No local
+modifications are knowingly carried; the sources are redistributed
+as-received.
+
+License: GNU Lesser General Public License (LGPL), as published by the
+Free Software Foundation — version 2.1 of the License, or (at your
+option) any later version. The upstream distribution ships REngine
+under LGPL 2.1-or-later; see THIRD-PARTY-NOTICES.md at the repository
+root for the record. The full license text is available at
+https://www.gnu.org/licenses/old-licenses/lgpl-2.1.html
+
+Rserve itself (the server side this application launches) is GPL-licensed
+and is NOT redistributed here; it is installed with the R packages by
+`src/main/r/setup-r-packages.R`.
