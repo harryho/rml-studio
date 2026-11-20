@@ -43,10 +43,14 @@ with the `Rserve`, `sem` and `car` packages.
 ```bat
 git clone https://github.com/harryho/rml-studio.git
 cd rml-studio
-src\rmls\bootstrap.bat        &rem installs the vendored jars into the local repo
-mvn -f src\rmls\pom.xml -q package
+src\rmls\bootstrap.bat        &rem installs the vendored jars into src\rmls\.m2
+mvn -f src\rmls\pom.xml -Dmaven.repo.local=src\rmls\.m2 -q package
 java -jar src\rmls\target\rmls-1.0.0.jar
 ```
+
+`bootstrap.bat` installs the era jars into a **project-local** Maven repo, so
+every `mvn` invocation must point at it with `-Dmaven.repo.local=src\rmls\.m2`
+(`build-win.cmd` and CI already do). The build enforces JDK 25 and Maven 3.9+.
 
 Or produce a packaged desktop image (jpackage app-image, bundles the runtime):
 
@@ -79,7 +83,7 @@ I/O persistence, OLS/GLM/GLS/SEM estimations, 12 evaluation statistics, explanat
 flow validation) asserting era-recorded values.
 
 ```bat
-mvn -f src\rmls\pom.xml -B verify
+mvn -f src\rmls\pom.xml -Dmaven.repo.local=src\rmls\.m2 -B verify
 ```
 
 One command runs all 42 rows (the failsafe plugin binds `*ProbeIT` to
@@ -87,6 +91,15 @@ One command runs all 42 rows (the failsafe plugin binds `*ProbeIT` to
 Rserve + the pinned packages from `setup-r-packages.R` — make sure
 `R_LIBS_USER` points at the library the setup script created. Skip probes
 locally with `-DskipITs`; CI runs the full suite on its own runner.
+
+### Where the application looks for its files
+
+At start-up the app resolves one **application root**: `RMLS_HOME` if set,
+otherwise the first ancestor of the jar (or `target/classes`) that carries a
+root marker — `pom.xml`, `data/my`, `rmflow/` or `log4j.properties` — otherwise
+the working directory. Data, flows, logs, the theme and `log4j.properties` all
+resolve against that single root, so a `java -jar` run and the packaged image
+behave the same way. Set `RMLS_HOME` to point the app at a different root.
 
 ## Repository layout
 
@@ -109,8 +122,9 @@ The codebase is being modernized in deliberate phases (tracking in this order):
 
 1. **Portability** — ~~resolve demo data relative to the application root~~
    **done**: flows ship relative paths (`data/my/…`), resolved against the
-   application root (jar location, `RMLS_HOME` override, CWD fallback) at
-   import time; a fresh image on any machine runs the demos untouched.
+   application root (marker walk from the jar, `RMLS_HOME` override, CWD
+   fallback) at import time; a fresh image on any machine runs the demos
+   untouched.
 2. **Defect ledger** — fix the parameter-dialog null-write hazard (opening a dialog
    and confirming clears pre-written variable lists in the live graph).
 3. **Walkthrough completion** — exercise the low-traffic surfaces carried from the
