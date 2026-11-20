@@ -81,6 +81,14 @@ public class RMAppContext extends RMAppConst {
 		if (!a.exists()) {
 			a.mkdirs();
 		}
+
+		// the rolling file appender writes under <root>/logs; FileAppender does
+		// not create parent directories, so a dev run without them logged
+		// nowhere (the image gets the directory from build-win.cmd).
+		a = new File(applicationPath + "/logs");
+		if (!a.exists()) {
+			a.mkdirs();
+		}
 	}
 
 	/**
