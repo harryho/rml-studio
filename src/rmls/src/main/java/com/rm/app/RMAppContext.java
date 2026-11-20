@@ -56,36 +56,11 @@ public class RMAppContext extends RMAppConst {
 	
 
 
+	/** Ancestors tried above the code source before falling back to the CWD. */
+	private static final int MAX_ROOT_WALK_UP = 4;
+
 	static {
-		// Application root resolution (public-repo fix, roadmap #1 - the era
-		// code used the process CWD, which differs between java -jar and the
-		// jpackage launcher and breaks flows/data/theme lookups). Priority:
-		// RMLS_HOME env var -> the jar location (jpackage: <image>/app/x.jar
-		// so the image root is app's parent; dev java -jar: target's parent
-		// = the project root) -> the era CWD behavior.
-		String root = System.getenv("RMLS_HOME");
-		if (root == null || root.trim().length() == 0) {
-			try {
-				java.net.URI loc = RMAppContext.class.getProtectionDomain()
-						.getCodeSource().getLocation().toURI();
-				File jar = new File(loc);
-				File base = jar.isFile() ? jar.getParentFile() : jar;
-				if (base != null && ("app".equals(base.getName())
-						|| "target".equals(base.getName()))) {
-					base = base.getParentFile(); // image root / project root
-				}
-				if (base != null && base.isDirectory()) {
-					root = base.getAbsolutePath();
-				}
-			} catch (Exception e) {
-				com.rm.app.log.SystemLogger.fileLogger
-						.warn("app root: code source lookup failed, falling back to CWD");
-			}
-		}
-		if (root == null || root.trim().length() == 0) {
-			root = new File("").getAbsolutePath();
-		}
-		File a = new File(root);
+		File a = new File(resolveApplicationRoot());
 		applicationPath = a.getAbsolutePath().replaceAll("\\\\", "/");
 
 		documentPath = applicationPath + "/" + "doc" + "/";
@@ -106,6 +81,66 @@ public class RMAppContext extends RMAppConst {
 		if (!a.exists()) {
 			a.mkdirs();
 		}
+	}
+
+	/**
+	 * Resolves the application root. The previous fix hopped exactly one level
+	 * and only when the code-source directory was literally <code>app</code> or
+	 * <code>target</code>, so an IDE or Maven run (code source
+	 * <code>target/classes</code>) resolved the root to the classes directory:
+	 * the flow tree was empty and <code>log4j.properties</code> was never found.
+	 *
+	 * <p>Priority: <code>RMLS_HOME</code> -> the first ancestor of the code
+	 * source that looks like a root -> the era CWD behaviour.
+	 */
+	static String resolveApplicationRoot() {
+		String root = System.getenv("RMLS_HOME");
+		if (root != null && root.trim().length() > 0) {
+			return root;
+		}
+		try {
+			java.net.URI loc = RMAppContext.class.getProtectionDomain()
+					.getCodeSource().getLocation().toURI();
+			File base = new File(loc);
+			if (base.isFile()) {
+				base = base.getParentFile(); // <image>/app/x.jar
+			}
+			if (base != null && base.isDirectory()) {
+				String found = findRoot(base, MAX_ROOT_WALK_UP);
+				if (found != null) {
+					return found;
+				}
+			}
+		} catch (Exception e) {
+			// Do NOT touch SystemLogger here: its static initialiser reads
+			// applicationPath, which is still null while this class initialises,
+			// so the logger would configure "null/log4j.properties", lose its
+			// appenders permanently, and swallow this very warning.
+			System.err.println("RMLS: app root: code source lookup failed (" + e + ")");
+		}
+		return new File("").getAbsolutePath();
+	}
+
+	/**
+	 * Walks from {@code start} up to {@code maxUp} parents and returns the first
+	 * directory carrying a root marker, or {@code null} when there is none.
+	 */
+	static String findRoot(File start, int maxUp) {
+		File dir = start;
+		for (int i = 0; dir != null && i <= maxUp; i++) {
+			if (looksLikeRoot(dir)) {
+				return dir.getAbsolutePath();
+			}
+			dir = dir.getParentFile();
+		}
+		return null;
+	}
+
+	private static boolean looksLikeRoot(File dir) {
+		return new File(dir, "pom.xml").isFile()
+				|| new File(dir, "data" + File.separator + "my").isDirectory()
+				|| new File(dir, "rmflow").isDirectory()
+				|| new File(dir, "log4j.properties").isFile();
 	}
 
 	public Map getAll() {
