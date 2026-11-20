@@ -3,7 +3,9 @@
 *.cmd text eol=crlf
 *.bat text eol=crlf
 *.sh text eol=lf
-*.rmls binary
+# flow files are XMLEncoder documents: keep them text so flow edits show up in
+# diffs and review (they were marked binary and every change was a "Bin" line)
+*.rmls text eol=lf
 *.png binary
 *.gif binary
 *.jpg binary

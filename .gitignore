@@ -6,6 +6,7 @@ dist-win/
 # runtime state (created by the app)
 logs/
 cache/
+_F.LOCK
 
 # dev
 .m2/
