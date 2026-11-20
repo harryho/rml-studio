@@ -21,7 +21,13 @@ jobs:
           r-version: 'release'
 
       - name: Install R packages (era pins)
-        run: Rscript src/rmls/src/main/r/setup-r-packages.R
+        # one explicit user library for BOTH the install and the probe run —
+        # R's default R_LIBS_USER is consistent for a given R install, but
+        # pinning it keeps setup and verify on the same path deterministically
+        run: |
+          for /f %%i in ('Rscript -e "cat(Sys.getenv('R_LIBS_USER'))"') do set PINNED_LIB=%%i
+          echo R_LIBS_USER=%PINNED_LIB%>> "%GITHUB_ENV%"
+          Rscript src/rmls/src/main/r/setup-r-packages.R
         shell: cmd
 
       - name: Bootstrap vendored jars
@@ -32,6 +38,6 @@ jobs:
         run: mvn -f src\rmls\pom.xml -B package
         shell: cmd
 
-      - name: Probe suite
-        run: mvn -f src\rmls\pom.xml -B -Dtest=BridgeProbeIT,RmlsProbeIT test
+      - name: Probe suite (full, verify)
+        run: mvn -f src\rmls\pom.xml -B verify
         shell: cmd

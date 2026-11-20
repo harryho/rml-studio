@@ -49,11 +49,27 @@
           </manifest></archive>
         </configuration>
       </plugin>
-      <!-- surefire: default includes only — *ProbeIT classes are NOT run by `package`;
-           probes execute via explicit -Dtest= (T3.2, T4.3, §Verification).
-           NOTE: build-helper-maven-plugin install-file does NOT exist (Verified BUILD FAILURE,
-           Maven 3.9.9 / JDK 25) — thirdparty installation happens in bootstrap.sh, BEFORE the
-           reactor, into the project-local repo rm/rm/.m2. -->
+      <!-- build-helper: the vendored org.rosuda.REngine sources (LGPL) compile
+           from their own source root so their provenance and license stay
+           visible — see src/rosuda/java/org/rosuda/REngine/LICENSE -->
+      <plugin>
+        <groupId>org.codehaus.mojo</groupId><artifactId>build-helper-maven-plugin</artifactId><version>3.6.0</version>
+        <executions>
+          <execution><id>add-rengine</id><phase>generate-sources</phase><goals><goal>add-source</goal></goals>
+            <configuration><sources><source>src/rosuda/java</source></sources></configuration>
+          </execution>
+        </executions>
+      </plugin>
+      <!-- failsafe: the *ProbeIT golden-master suite runs at `mvn verify`.
+           `mvn package` stays engine-free (surefire default includes never
+           match *ProbeIT); `verify` needs R + Rserve + the era packages —
+           skip locally with -DskipITs. -->
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId><artifactId>maven-failsafe-plugin</artifactId><version>3.2.5</version>
+        <executions>
+          <execution><goals><goal>integration-test</goal><goal>verify</goal></goals></execution>
+        </executions>
+      </plugin>
     </plugins>
   </build>
 </project>
