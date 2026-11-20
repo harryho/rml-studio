@@ -51,6 +51,7 @@ copy /y rmls-1.0.0-win.jar dist-win\stage\ >nul || exit /b 1
 xcopy /e /i /y data dist-win\stage\data >nul || exit /b 1
 xcopy /e /i /y Test dist-win\stage\Test >nul || exit /b 1
 xcopy /e /i /y icons dist-win\stage\icons >nul || exit /b 1
+copy /y Default.theme dist-win\stage\Default.theme >nul || exit /b 1
 xcopy /e /i /y thirdparty dist-win\stage\thirdparty >nul || exit /b 1
 copy /y *.theme dist-win\stage\ >nul || exit /b 1
 call "%JAVA_HOME%\bin\jpackage" --type app-image --name RMLStudio --input dist-win\stage --main-jar rmls-1.0.0-win.jar --java-options "--add-exports=java.desktop/sun.awt.shell=ALL-UNNAMED" --dest dist-win || exit /b 1
@@ -58,9 +59,11 @@ rmdir /s /q dist-win\stage
 rem applicationPath = the process CWD = the app-image ROOT (not app\) —
 rem RMAppContext.derivePaths appends rmflow/My Flows to it; era parity keeps
 rem the flow library there. jpackage --input would land it under app\ — wrong.
+rem RML theme at the image root — TinyLaF resolves it from the process CWD
+copy /y Default.theme dist-win\RMLStudio\Default.theme >nul || exit /b 1
 mkdir "dist-win\RMLStudio\rmflow\My Flows"
 if exist "%RML_FLOW_BACKUP%\*.rmls" copy /y "%RML_FLOW_BACKUP%\*.rmls" "dist-win\RMLStudio\rmflow\My Flows\" >nul
-for %%f in (Test\*.rmls) do if not exist "dist-win\RMLStudio\rmflow\My Flows\%%~nxf" copy /y "%%f" "dist-win\RMLStudio\rmflow\My Flows\" >nul
+for %%f in (data\my\*.rmls) do if not exist "dist-win\RMLStudio\rmflow\My Flows\%%~nxf" copy /y "%%f" "dist-win\RMLStudio\rmflow\My Flows\" >nul
 rem runtime logging — SystemLogger loads <root>/log4j.properties (era design,
 rem file never shipped); logs/ must pre-exist for the RollingFileAppender
 mkdir "dist-win\RMLStudio\logs"
