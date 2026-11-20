@@ -1,10 +1,10 @@
 package com.rm.app.r;
 
-import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import java.io.File;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
@@ -38,20 +38,16 @@ class LogProbeIT {
     @Test
     @DisplayName("P-LOG — SystemLogger line lands in the temp File appender")
     void systemLoggerWritesConfiguredFileAppender() throws Exception {
-        // Product state (M2): the deployable unit ships no log config —
-        // SystemLogger configures appenders programmatically. The check
-        // targets the compiled-unit directory (target/), not the dev module
-        // root, where a log4j.properties legitimately exists for local runs;
-        // the jpackage image stages from the jar, so target/ is the honest
-        // proxy for what ships.
-        java.net.URI unitLoc = SystemLogger.class.getProtectionDomain()
-                .getCodeSource().getLocation().toURI();
-        File unitDir = new File(unitLoc).getParentFile();
-        assertFalse(new File(unitDir, "log4j.properties").exists(),
-                "no log4j.properties may ship in the deployable unit (M2 producer story)");
+        // Product state (M2): the deployable unit carries no log config on the
+        // classpath — the jpackage image gets one at its root from
+        // build-win.cmd, which SystemLogger reads via applicationPath. Checking
+        // the code-source parent (target/) measured nothing after the root fix,
+        // because the app root is the module root above it.
+        assertNull(getClass().getClassLoader().getResource("log4j.properties"),
+                "the deployable unit must not carry log4j.properties on the classpath");
 
-        // Trigger the product's static init first: it configures the absent
-        // file (no appenders — the app's own state), then exposes fileLogger.
+        // Trigger the product's static init first: it configures the root's
+        // config when present, then exposes fileLogger.
         assertNotNull(SystemLogger.fileLogger,
                 "SystemLogger must expose its logger after static init");
 
