@@ -1,6 +1,8 @@
 package com.rm.app.r.component.data;
 
 import java.io.File;
+
+import com.rm.app.RMAppContext;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -70,7 +72,7 @@ public class RDataImportComponent implements RDataComponent {
 		dataType = getParaValue(ATTR_DATA_MODEL_TYPE);
 
 		if (VALUEOF_DATA_MODEL_TYPE_RAWDATA.equals(dataType)) {
-			dataFile = getParaValue(ATTR_DATA_MODEL_LOCATION);
+			dataFile = resolveDataFile(getParaValue(ATTR_DATA_MODEL_LOCATION));
 
 			dataParaName = getParaValue(ATTR_DATA_MODEL_DATA_NAME);
 
@@ -127,6 +129,34 @@ public class RDataImportComponent implements RDataComponent {
 
 	public String getKey() {
 		return key;
+	}
+
+	/**
+	 * Resolves the flow's data location. Absolute paths pass through
+	 * untouched (the user's explicit choice). Relative paths resolve
+	 * against the application root with an app/ fallback, which covers
+	 * both layouts: the dev tree (src/rmls/data/my) and the jpackage
+	 * image (<image>/app/data/my). Portable demo flows ship relative
+	 * paths — roadmap item #1.
+	 */
+	private String resolveDataFile(String location) {
+		if (location == null || location.trim().length() == 0) {
+			return location;
+		}
+		String candidate = location.replace('\\', '/');
+		if (candidate.matches("^[A-Za-z]:.*") || candidate.startsWith("/")) {
+			return location; // already absolute
+		}
+		String root = RMAppContext.applicationPath;
+		File a = new File(root, candidate);
+		if (a.exists()) {
+			return a.getAbsolutePath();
+		}
+		File b = new File(root, "app/" + candidate);
+		if (b.exists()) {
+			return b.getAbsolutePath();
+		}
+		return location; // unresolvable — let R surface the honest error
 	}
 
 	private String getReadCSVCommand(RFlowProperties properties) {

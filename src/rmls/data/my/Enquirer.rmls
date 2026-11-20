@@ -561,7 +561,7 @@
          <string>textfield</string> 
         </void> 
         <void property="value"> 
-         <string>C:/Users/harry/ws/ghb/ml/rml-studio/src/rmls/dist-win/RMLStudio/app/data/my/Enquirer.txt</string> 
+         <string>data/my/Enquirer.txt</string> 
         </void> 
        </object> 
       </void> 
@@ -575,7 +575,7 @@
           <string>textfield</string> 
          </void> 
          <void property="value"> 
-          <string>C:/Users/harry/ws/ghb/ml/rml-studio/src/rmls/dist-win/RMLStudio/app/data/my/Enquirer.txt</string> 
+          <string>data/my/Enquirer.txt</string> 
          </void> 
         </object> 
        </void> 

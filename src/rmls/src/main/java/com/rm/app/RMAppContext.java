@@ -57,7 +57,35 @@ public class RMAppContext extends RMAppConst {
 
 
 	static {
-		File a = new File("");
+		// Application root resolution (public-repo fix, roadmap #1 - the era
+		// code used the process CWD, which differs between java -jar and the
+		// jpackage launcher and breaks flows/data/theme lookups). Priority:
+		// RMLS_HOME env var -> the jar location (jpackage: <image>/app/x.jar
+		// so the image root is app's parent; dev java -jar: target's parent
+		// = the project root) -> the era CWD behavior.
+		String root = System.getenv("RMLS_HOME");
+		if (root == null || root.trim().length() == 0) {
+			try {
+				java.net.URI loc = RMAppContext.class.getProtectionDomain()
+						.getCodeSource().getLocation().toURI();
+				File jar = new File(loc);
+				File base = jar.isFile() ? jar.getParentFile() : jar;
+				if (base != null && ("app".equals(base.getName())
+						|| "target".equals(base.getName()))) {
+					base = base.getParentFile(); // image root / project root
+				}
+				if (base != null && base.isDirectory()) {
+					root = base.getAbsolutePath();
+				}
+			} catch (Exception e) {
+				com.rm.app.log.SystemLogger.fileLogger
+						.warn("app root: code source lookup failed, falling back to CWD");
+			}
+		}
+		if (root == null || root.trim().length() == 0) {
+			root = new File("").getAbsolutePath();
+		}
+		File a = new File(root);
 		applicationPath = a.getAbsolutePath().replaceAll("\\\\", "/");
 
 		documentPath = applicationPath + "/" + "doc" + "/";
