@@ -1,14 +1,30 @@
 @echo off
-REM build-win.cmd - RML Studio Windows build wrapper (milestone 1, rev-4 human decision).
-REM Pins the JDK: the host's global JAVA_HOME and PATH java are Temurin 21 (Verified,
-REM windows-environment-preflight-2026-11-15.md SS1) - Maven would silently build under 21.
-set "JAVA_HOME=C:\Users\harry\scoop\apps\temurin25-jdk\current"
-set "PATH=%JAVA_HOME%\bin;C:\Users\harry\scoop\apps\maven\current\bin;%PATH%"
-set "RPKG_HOME=C:\Users\harry\scoop\apps\r\current"
+REM build-win.cmd - RML Studio Windows build wrapper.
+REM Requires JDK 25 and Maven (Maven 3.9+, JDK 25) - the pom enforces both;
+REM these checks fail fast with a readable message instead of a Maven stack.
+REM Optional: JAVA_HOME, MVN (full path to mvn.cmd), RPKG_HOME.
+setlocal
+cd /d "%~dp0"
+
+if not defined JAVA_HOME if exist "%USERPROFILE%\scoop\apps\temurin25-jdk\current\bin\java.exe" set "JAVA_HOME=%USERPROFILE%\scoop\apps\temurin25-jdk\current"
+if not defined JAVA_HOME (
+    echo [build-win] JAVA_HOME is not set - point it at a JDK 25 install ^(Temurin recommended^).
+    exit /b 1
+)
+set "PATH=%JAVA_HOME%\bin;%PATH%"
+"%JAVA_HOME%\bin\java" -version 2>&1 | findstr /c:"25." >nul || (
+    echo [build-win] JDK 25 required, found:
+    "%JAVA_HOME%\bin\java" -version
+    exit /b 1
+)
+
+if not defined MVN for /f "delims=" %%i in ('where mvn.cmd 2^>nul') do set "MVN=%%i"
+if not defined MVN (
+    echo [build-win] Maven not found - set MVN or put mvn.cmd on PATH.
+    exit /b 1
+)
+if not defined RPKG_HOME if exist "%USERPROFILE%\scoop\apps\r\current\bin" set "RPKG_HOME=%USERPROFILE%\scoop\apps\r\current"
 echo [build-win] JAVA_HOME=%JAVA_HOME%
-java -version
-"%JAVA_HOME%\bin\java" -version 2>&1 | findstr /c:"25." || (echo [build-win] JDK pin FAILED & exit /b 1)
-set "MVN=C:\Users\harry\scoop\apps\maven\current\bin\mvn.cmd"
 
 if "%1"=="package" goto :package
 if "%1"=="test" goto :test
@@ -24,8 +40,8 @@ exit /b 0
 
 :test
 cd /d "%~dp0"
-call "%MVN%" -Dmaven.repo.local=.m2 test -Dtest="LogProbeIT,BridgeProbeIT,FamilyProbeIT,EvalProbeIT,ExplainProbeIT,TextWindowProbeIT,FlowProbeIT,ImportProbeIT,Rm4esProbeIT" -DfailIfNoTests=false || exit /b 1
-echo [build-win] test OK
+call "%MVN%" -Dmaven.repo.local=.m2 verify || exit /b 1
+echo [build-win] verify OK -^> all *ProbeIT rows
 exit /b 0
 
 :appimage
@@ -48,24 +64,22 @@ rem (src/target/devdoc/dist-win/.m2) into the image and pollute the cfg classpat
 if exist dist-win\stage rmdir /s /q dist-win\stage
 mkdir dist-win\stage
 copy /y rmls-1.0.0-win.jar dist-win\stage\ >nul || exit /b 1
-xcopy /e /i /y data dist-win\stage\data >nul || exit /b 1
-xcopy /e /i /y Test dist-win\stage\Test >nul || exit /b 1
-xcopy /e /i /y icons dist-win\stage\icons >nul || exit /b 1
-copy /y Default.theme dist-win\stage\Default.theme >nul || exit /b 1
+rem thirdparty must sit beside the jar: the manifest Class-Path is relative
 xcopy /e /i /y thirdparty dist-win\stage\thirdparty >nul || exit /b 1
-copy /y *.theme dist-win\stage\ >nul || exit /b 1
 call "%JAVA_HOME%\bin\jpackage" --type app-image --name RMLStudio --input dist-win\stage --main-jar rmls-1.0.0-win.jar --java-options "--add-exports=java.desktop/sun.awt.shell=ALL-UNNAMED" --dest dist-win || exit /b 1
 rmdir /s /q dist-win\stage
-rem applicationPath = the process CWD = the app-image ROOT (not app\) —
-rem RMAppContext.derivePaths appends rmflow/My Flows to it; era parity keeps
-rem the flow library there. jpackage --input would land it under app\ — wrong.
-rem RML theme at the image root — TinyLaF resolves it from the process CWD
-copy /y Default.theme dist-win\RMLStudio\Default.theme >nul || exit /b 1
+rem ONE ROOT: applicationPath resolves to the image root (the parent of app\,
+rem found by the marker walk in RMAppContext). Every runtime asset must live
+rem there, beside rmflow/ and logs/ - assets left under app\ would be one
+rem level away from the root and invisible to the app.
+xcopy /e /i /y data dist-win\RMLStudio\data >nul || exit /b 1
+xcopy /e /i /y Test dist-win\RMLStudio\Test >nul || exit /b 1
+copy /y *.theme dist-win\RMLStudio\ >nul || exit /b 1
 mkdir "dist-win\RMLStudio\rmflow\My Flows"
 if exist "%RML_FLOW_BACKUP%\*.rmls" copy /y "%RML_FLOW_BACKUP%\*.rmls" "dist-win\RMLStudio\rmflow\My Flows\" >nul
 for %%f in (data\my\*.rmls) do if not exist "dist-win\RMLStudio\rmflow\My Flows\%%~nxf" copy /y "%%f" "dist-win\RMLStudio\rmflow\My Flows\" >nul
 rem runtime logging — SystemLogger loads <root>/log4j.properties (era design,
-rem file never shipped); logs/ must pre-exist for the RollingFileAppender
+rem file never shipped inside the jar); logs/ must pre-exist for the appender
 mkdir "dist-win\RMLStudio\logs"
 copy /y log4j.properties "dist-win\RMLStudio\log4j.properties" >nul || exit /b 1
 echo [build-win] app-image OK -^> dist-win\RMLStudio
