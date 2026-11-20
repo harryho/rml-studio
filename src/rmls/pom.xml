@@ -35,7 +35,7 @@
     <dependency><groupId>com.thirdparty</groupId><artifactId>IKExpression2.0</artifactId><version>1.0</version></dependency>
     <dependency><groupId>com.thirdparty</groupId><artifactId>swing-layout</artifactId><version>1.0</version></dependency>
     <dependency><groupId>com.thirdparty</groupId><artifactId>grappa1_2</artifactId><version>1.0</version></dependency>
-    <!-- REngine + Rserve client: no dependency — vendored sources under src/main/java/org/rosuda/REngine -->
+    <!-- REngine + Rserve client: no dependency — vendored sources under src/rosuda/java -->
   </dependencies>
   <build>
     <finalName>rmls-1.0.0</finalName>
@@ -51,12 +51,22 @@
       </plugin>
       <!-- build-helper: the vendored org.rosuda.REngine sources (LGPL) compile
            from their own source root so their provenance and license stay
-           visible — see src/rosuda/java/org/rosuda/REngine/LICENSE -->
+           visible — see src/rosuda/java/org/rosuda/REngine/LICENSE. The
+           LICENSE is also added as a resource: add-source compiles sources
+           only, so without this the redistributed licence text never reaches
+           the jar and a downloader receives LGPL code with no licence. -->
       <plugin>
         <groupId>org.codehaus.mojo</groupId><artifactId>build-helper-maven-plugin</artifactId><version>3.6.0</version>
         <executions>
           <execution><id>add-rengine</id><phase>generate-sources</phase><goals><goal>add-source</goal></goals>
             <configuration><sources><source>src/rosuda/java</source></sources></configuration>
+          </execution>
+          <execution><id>add-rengine-license</id><phase>generate-resources</phase><goals><goal>add-resource</goal></goals>
+            <configuration><resources>
+              <resource><directory>src/rosuda/java</directory>
+                <includes><include>org/rosuda/REngine/LICENSE</include></includes>
+              </resource>
+            </resources></configuration>
           </execution>
         </executions>
       </plugin>
@@ -66,9 +76,29 @@
            skip locally with -DskipITs. -->
       <plugin>
         <groupId>org.apache.maven.plugins</groupId><artifactId>maven-failsafe-plugin</artifactId><version>3.2.5</version>
+        <configuration>
+          <includes><include>**/*ProbeIT.java</include></includes>
+        </configuration>
         <executions>
           <execution><goals><goal>integration-test</goal><goal>verify</goal></goals></execution>
         </executions>
+      </plugin>
+      <!-- toolchain guards: JDK 25 is a build requirement, not a suggestion
+           (build-win.cmd used to enforce it with findstr). Maven 3.9+ keeps
+           the plugin versions above meaningful. -->
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId><artifactId>maven-enforcer-plugin</artifactId><version>3.4.1</version>
+        <executions>
+          <execution><id>enforce-build-environment</id><goals><goal>enforce</goal></goals>
+            <configuration><rules>
+              <requireJavaVersion><version>[25,26)</version></requireJavaVersion>
+              <requireMavenVersion><version>[3.9,)</version></requireMavenVersion>
+            </rules></configuration>
+          </execution>
+        </executions>
+      </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId><artifactId>maven-compiler-plugin</artifactId><version>3.13.0</version>
       </plugin>
     </plugins>
   </build>
