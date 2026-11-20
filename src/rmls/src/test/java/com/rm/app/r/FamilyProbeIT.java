@@ -162,12 +162,16 @@ class FamilyProbeIT {
         // era pins, asserted as versions rather than as a harness path: the
         // literal "baseline" check was an artifact of the Linux rlib directory
         // name; "the packages resolve" was weaker than the claim it printed.
+        // Compare in R: as.character(packageVersion("sem")) renders 0.9-21 as
+        // "0.9.21", so a string compare here would never match the pin.
         String libs = RMEngine.R.eval("paste(.libPaths(), collapse=' | ')").asString();
-        String semVersion = RMEngine.R.eval("as.character(packageVersion('sem'))").asString();
-        String carVersion = RMEngine.R.eval("as.character(packageVersion('car'))").asString();
-        assertEquals("0.9-21", semVersion == null ? null : semVersion.trim(),
+        String semPinned = RMEngine.R.eval(
+                "as.character(packageVersion('sem') == '0.9-21')").asString();
+        String carPinned = RMEngine.R.eval(
+                "as.character(packageVersion('car') == '1.2-9')").asString();
+        assertEquals("TRUE", semPinned == null ? null : semPinned.trim(),
                 "era pin sem 0.9-21 must resolve from .libPaths(): " + libs);
-        assertEquals("1.2-9", carVersion == null ? null : carVersion.trim(),
+        assertEquals("TRUE", carPinned == null ? null : carPinned.trim(),
                 "era pin car 1.2-9 must resolve from .libPaths(): " + libs);
         File spec = File.createTempFile("sem-spec-", ".txt");
         spec.deleteOnExit();
