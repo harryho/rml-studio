@@ -19,6 +19,7 @@ set "PATH=%JAVA_HOME%\bin;%PATH%"
 )
 
 if not defined MVN for /f "delims=" %%i in ('where mvn.cmd 2^>nul') do set "MVN=%%i"
+if not defined MVN if exist "%USERPROFILE%\scoop\apps\maven\current\bin\mvn.cmd" set "MVN=%USERPROFILE%\scoop\apps\maven\current\bin\mvn.cmd"
 if not defined MVN (
     echo [build-win] Maven not found - set MVN or put mvn.cmd on PATH.
     exit /b 1
@@ -59,6 +60,10 @@ if exist dist-win\RMLStudio\rmflow\"My Flows"\*.rmls (
     copy /y dist-win\RMLStudio\rmflow\"My Flows"\*.rmls "%RML_FLOW_BACKUP%" >nul
 )
 if exist dist-win\RMLStudio rmdir /s /q dist-win\RMLStudio
+if exist dist-win\RMLStudio (
+    echo [build-win] dist-win\RMLStudio is in use - close RMLStudio.exe and retry.
+    exit /b 1
+)
 rem stage a clean M1 runtime layout — --input . would copy the whole project
 rem (src/target/devdoc/dist-win/.m2) into the image and pollute the cfg classpath
 if exist dist-win\stage rmdir /s /q dist-win\stage
