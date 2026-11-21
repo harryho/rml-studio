@@ -32,7 +32,7 @@ attached out-of-process via **Rserve**. Windows-desktop-first, like its predeces
   more, each with user-set pass thresholds
 - Explanation components: standard and customized regression explanations
 - R console window, R command history, text and graph output windows
-- Four runnable demo flows ship in `src/rmls/data/my/` — open one from the flow tree
+- Four runnable demo flows ship in `demo/flows/` — open one from the flow tree
   and press ▶; no configuration needed
 
 ## Getting started
@@ -43,36 +43,36 @@ with the `Rserve`, `sem` and `car` packages.
 ```bat
 git clone https://github.com/harryho/rml-studio.git
 cd rml-studio
-src\rmls\bootstrap.bat        &rem installs the vendored jars into src\rmls\.m2
-mvn -f src\rmls\pom.xml -Dmaven.repo.local=src\rmls\.m2 -q package
-java -jar src\rmls\target\rmls-1.0.0.jar
+scripts\bootstrap.bat        &rem installs the vendored jars into .m2
+mvn -Dmaven.repo.local=.m2 -q package
+java -jar target\rmls-1.0.0.jar
 ```
 
-`bootstrap.bat` installs the era jars into a **project-local** Maven repo, so
-every `mvn` invocation must point at it with `-Dmaven.repo.local=src\rmls\.m2`
-(`build-win.cmd` and CI already do). The build enforces JDK 25 and Maven 3.9+.
+`scripts\bootstrap.bat` installs the era jars into a **project-local** Maven repo
+at the repository root (`\.m2`), so every `mvn` invocation must point at it with
+`-Dmaven.repo.local=.m2` (`scripts\build-win.cmd` and CI already do). The build
+enforces JDK 25 and Maven 3.9+.
 
 Or produce a packaged desktop image (jpackage app-image, bundles the runtime):
 
 ```bat
-cd src\rmls
-build-win.cmd app-image
-dist-win\RMLStudio\RMLStudio.exe
+scripts\build-win.cmd app-image
+dist\RMLStudio\RMLStudio.exe
 ```
 
 The R packages install with one command (era-pinned versions for reproducible
 statistics):
 
 ```bat
-Rscript src\rmls\src\main\r\setup-r-packages.R
+Rscript r\setup-r-packages.R
 ```
 
 ### Demo flows
 
-`src\rmls\data\my\` ships four flows that run without any manual configuration:
+`demo\flows\` ships four flows that run without any manual configuration:
 **alumni**, **Audit**, **Enquirer** and **X4capital**. Open a flow from the tree,
 press ▶, and the log pane shows the imported data, the fitted model, and the
-threshold verdicts. The data files live beside them in `data\my\`, and the flows reference
+threshold verdicts. The datasets live beside them in `demo\data\`, and the flows reference
 them by portable relative paths resolved against the application root —
 the demos run untouched on any machine.
 
@@ -84,7 +84,7 @@ flow validation, plus 7 portability rows for the application root) asserting
 era-recorded values.
 
 ```bat
-mvn -f src\rmls\pom.xml -Dmaven.repo.local=src\rmls\.m2 -B verify
+mvn -Dmaven.repo.local=.m2 -B verify
 ```
 
 One command runs all 49 rows (the failsafe plugin binds `*ProbeIT` to
@@ -97,32 +97,44 @@ locally with `-DskipITs`; CI runs the full suite on its own runner.
 
 At start-up the app resolves one **application root**: `RMLS_HOME` if set,
 otherwise the first ancestor of the jar (or `target/classes`) that carries a
-root marker — `pom.xml`, `data/my`, `rmflow/` or `log4j.properties` — otherwise
-the working directory. Data, flows, logs, the theme and `log4j.properties` all
-resolve against that single root, so a `java -jar` run and the packaged image
+root marker — `pom.xml`, `demo/`, `rmflow/` or `config/log4j.properties` — otherwise
+the working directory. Demo data and flows, user flows (`rmflow/`), the session
+log (`logs/`) and the logging configuration (`config/log4j.properties`) all
+resolve against that single root; the UI theme travels inside the jar as a
+classpath resource, so a `java -jar` run and the packaged image
 behave the same way. Set `RMLS_HOME` to point the app at a different root.
 
 ## Repository layout
 
+The Maven module lives at the repository root, so `src/` holds exactly the two
+standard source roots:
+
 | Path | Purpose |
 |---|---|
-| `src/rmls/` | The application (single Maven project, Swing + Rserve) |
-| `src/rmls/thirdparty/` | Vendored era jars (installed to the local repo by the bootstrap script) |
-| `src/rmls/data/` | Runnable demo flows and their datasets (`my/`, `myd/`) |
-| `src/rmls/Test/` | Golden flow fixtures used by the persistence probes |
-| `src/rmls/src/main/r/` | R package setup script (era pins) |
-| `src/rmls/src/test/` | The probe suite (49 rows, run by `mvn verify`) |
-| `src/rmls/build-win.cmd` | Windows build + jpackage app-image packaging |
-| `tools/` | Development helpers (artwork generator) |
+| `pom.xml`, `src/main/` | The application (single Maven module, Swing + Rserve) |
+| `src/main/resources/themes/` | TinyLaF themes, shipped as classpath resources |
+| `src/test/` | The probe suite (49 rows, run by `mvn verify`) |
+| `src/test/resources/flows/` | Golden flow fixtures used by the persistence probes |
+| `thirdparty/` | Vendored era jars and the REngine sources (installed to `.m2` by the bootstrap script) |
+| `demo/` | Runnable demo flows (`flows/`) and their datasets (`data/`) |
+| `config/` | Shipped, user-editable runtime configuration (`log4j.properties`) |
+| `packaging/` | Packaging inputs (application icon) |
+| `r/` | R package setup script (era pins) |
+| `scripts/` | Dev and build entry points (bootstrap, Windows build + jpackage app-image) |
+| `tools/` | Development helpers (theme maker, artwork generator) |
+| `docs/` | Design records |
 | `.github/workflows/` | CI: build and test on Windows runners (manual trigger) |
 | `screenshots/` | Desktop captures |
+
+Generated output stays out of git: `target/`, `dist/`, `.m2/`, `cache/`,
+`logs/`, `rmflow/`.
 
 ## Engineering roadmap
 
 The codebase is being modernized in deliberate phases (tracking in this order):
 
 1. **Portability** — ~~resolve demo data relative to the application root~~
-   **done**: flows ship relative paths (`data/my/…`), resolved against the
+   **done**: flows ship relative paths (`demo/data/…`), resolved against the
    application root (marker walk from the jar, `RMLS_HOME` override, CWD
    fallback) at import time; a fresh image on any machine runs the demos
    untouched.

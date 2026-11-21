@@ -12,7 +12,7 @@ redistributed copy was received (and remains available inside each jar).
 | `IKExpression2.0` | IK Expression | LGPL (as distributed) | Evaluation-logic expression parsing |
 | `swing-layout` | Swing Layout Extensions | LGPL (as distributed) | Form layout helpers |
 | `grappa1_2` | Grappa 1.2 (graph rendering) | BSD-style (as distributed) | SEM path-diagram window |
-| `org.rosuda.REngine` (vendored **source**, `src/rmls/src/rosuda/java`) | REngine client (Rserve project, www.rforge.net/Rserve, Simon Urbanek) | LGPL 2.1-or-later (see the LICENSE file in the package) | The REngine API the R bridge is written against; bundled with the 2008 prototype, redistributed unmodified |
+| `org.rosuda.REngine` (vendored **source**, `thirdparty/src/java`) | REngine client (Rserve project, www.rforge.net/Rserve, Simon Urbanek) | LGPL 2.1-or-later (see the LICENSE file in the package) | The REngine API the R bridge is written against; bundled with the 2008 prototype, redistributed unmodified |
 | `reload4j` | reload4j 1.2.25 (Apache log4j 1.2 maintenance fork) | Apache License 2.0 | Logging (Maven dependency, not vendored) |
 
 Runtime dependencies that are **not** redistributed and are installed by the user:
@@ -24,6 +24,6 @@ Runtime dependencies that are **not** redistributed and are installed by the use
 | `sem`, `car`, `nlme` R packages | GPL-2.0 \| GPL-3.0 | Era-pinned statistical routines |
 | Graphviz (optional) | EPL-1.0 | Layout for the SEM path-diagram window |
 
-The vendored jars under `src/rmls/thirdparty/` are redistributed unchanged from their
+The vendored jars under `thirdparty/` are redistributed unchanged from their
 2008-era distributions. Where the license text is bundled inside the jar, that text
 governs. This project's own code is MIT-licensed (see [LICENSE](LICENSE)).
