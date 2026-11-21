@@ -52,7 +52,7 @@ class ExplainProbeIT {
 
     private static final double TOL = 1e-6;
     private static final String AUDIT_FIXTURE =
-            "audit <- read.table('data/my/Audit.txt', header=TRUE, sep=\"\\t\")";
+            "audit <- read.table('demo/data/Audit.txt', header=TRUE, sep=\"\\t\")";
     private static final String OLS_FIXTURE =
             "ols <- lm(Finished ~ Delay + Quality, data=audit)";
 

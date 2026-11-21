@@ -35,7 +35,7 @@
     <dependency><groupId>com.thirdparty</groupId><artifactId>IKExpression2.0</artifactId><version>1.0</version></dependency>
     <dependency><groupId>com.thirdparty</groupId><artifactId>swing-layout</artifactId><version>1.0</version></dependency>
     <dependency><groupId>com.thirdparty</groupId><artifactId>grappa1_2</artifactId><version>1.0</version></dependency>
-    <!-- REngine + Rserve client: no dependency — vendored sources under src/rosuda/java -->
+    <!-- REngine + Rserve client: no dependency — vendored sources under thirdparty/src/java -->
   </dependencies>
   <build>
     <finalName>rmls-1.0.0</finalName>
@@ -51,7 +51,7 @@
       </plugin>
       <!-- build-helper: the vendored org.rosuda.REngine sources (LGPL) compile
            from their own source root so their provenance and license stay
-           visible — see src/rosuda/java/org/rosuda/REngine/LICENSE. The
+           visible — see thirdparty/src/java/org/rosuda/REngine/LICENSE. The
            LICENSE is also added as a resource: add-source compiles sources
            only, so without this the redistributed licence text never reaches
            the jar and a downloader receives LGPL code with no licence. -->
@@ -59,11 +59,11 @@
         <groupId>org.codehaus.mojo</groupId><artifactId>build-helper-maven-plugin</artifactId><version>3.6.0</version>
         <executions>
           <execution><id>add-rengine</id><phase>generate-sources</phase><goals><goal>add-source</goal></goals>
-            <configuration><sources><source>src/rosuda/java</source></sources></configuration>
+            <configuration><sources><source>thirdparty/src/java</source></sources></configuration>
           </execution>
           <execution><id>add-rengine-license</id><phase>generate-resources</phase><goals><goal>add-resource</goal></goals>
             <configuration><resources>
-              <resource><directory>src/rosuda/java</directory>
+              <resource><directory>thirdparty/src/java</directory>
                 <includes><include>org/rosuda/REngine/LICENSE</include></includes>
               </resource>
             </resources></configuration>

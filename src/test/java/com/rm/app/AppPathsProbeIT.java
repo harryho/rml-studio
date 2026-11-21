@@ -29,8 +29,10 @@ class AppPathsProbeIT {
         File root = new File(RMAppContext.applicationPath);
         assertTrue(new File(root, "pom.xml").isFile(),
                 "application root must be the module root under Maven, was " + root);
-        assertTrue(new File(root, "data/my").isDirectory(),
-                "application root must be the directory that holds data/my, was " + root);
+        assertTrue(new File(root, "demo").isDirectory(),
+                "application root must be the directory that holds demo/, was " + root);
+        assertTrue(new File(root, "config/log4j.properties").isFile(),
+                "application root must hold the shipped logging config, was " + root);
     }
 
     @Test
@@ -38,7 +40,7 @@ class AppPathsProbeIT {
     void findRootWalksUpFromTheClassesDirectory(@TempDir Path tmp) throws Exception {
         Path module = Files.createDirectories(tmp.resolve("module"));
         Files.createFile(module.resolve("pom.xml"));
-        Files.createDirectories(module.resolve("data/my"));
+        Files.createDirectories(module.resolve("demo"));
         Path classes = Files.createDirectories(module.resolve("target/classes"));
 
         assertEquals(module.toFile().getAbsolutePath(),
@@ -58,12 +60,12 @@ class AppPathsProbeIT {
     @DisplayName("P-DATA — relative flow location resolves under the root")
     void relativeLocationResolvesUnderRoot(@TempDir Path tmp) throws Exception {
         Path root = Files.createDirectories(tmp.resolve("app"));
-        Path data = Files.createDirectories(root.resolve("data/my"));
+        Path data = Files.createDirectories(root.resolve("demo/data"));
         Path file = Files.createFile(data.resolve("alumni1.txt"));
 
         assertEquals(file.toFile().getAbsolutePath(),
-                AppPaths.resolve(root.toString(), "data/my/alumni1.txt"),
-                "the shipped demos store data/my/… and must resolve under the root");
+                AppPaths.resolve(root.toString(), "demo/data/alumni1.txt"),
+                "the shipped demos store demo/data/… and must resolve under the root");
     }
 
     @Test
@@ -80,8 +82,8 @@ class AppPathsProbeIT {
     @DisplayName("P-DATA — an unresolvable location is returned unchanged")
     void unresolvableLocationPassesThrough(@TempDir Path tmp) throws Exception {
         Files.createDirectories(tmp.resolve("app"));
-        assertEquals("data/my/missing.txt",
-                AppPaths.resolve(tmp.resolve("app").toString(), "data/my/missing.txt"),
+        assertEquals("demo/data/missing.txt",
+                AppPaths.resolve(tmp.resolve("app").toString(), "demo/data/missing.txt"),
                 "no guessed path: R must surface the honest error");
     }
 
@@ -90,8 +92,8 @@ class AppPathsProbeIT {
     void nullAndBlankLocationsAreTolerated() {
         assertNull(AppPaths.resolve("/tmp", null));
         assertEquals("", AppPaths.resolve("/tmp", ""));
-        assertEquals("data/my/alumni1.txt",
-                AppPaths.resolve(null, "data/my/alumni1.txt"),
+        assertEquals("demo/data/alumni1.txt",
+                AppPaths.resolve(null, "demo/data/alumni1.txt"),
                 "a null root leaves the location untouched rather than guessing");
     }
 }

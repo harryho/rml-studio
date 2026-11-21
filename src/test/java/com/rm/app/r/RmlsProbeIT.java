@@ -3,10 +3,12 @@ package com.rm.app.r;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.File;
+import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.util.ArrayList;
@@ -84,7 +86,7 @@ class RmlsProbeIT {
     @Test
     @DisplayName("P-IO 1/8 — Audit.rmls: full round trip, exact 6-key inventory")
     void auditRoundTrip() throws Exception {
-        decodeRoundTrip("Audit", "Test/Audit.rmls", Arrays.asList(
+        decodeRoundTrip("Audit", "/flows/Audit.rmls", Arrays.asList(
                 "dataModel.importData", "equation.mr", "estimation.ols",
                 "evaluation.pvalue", "evaluation.rsquare", "explanation.std"));
     }
@@ -92,43 +94,43 @@ class RmlsProbeIT {
     @Test
     @DisplayName("P-IO 2/8 — Enquirer.rmls: full round trip, equal cells/keys")
     void enquirerRoundTrip() throws Exception {
-        decodeRoundTrip("Enquirer", "Test/Enquirer.rmls", null);
+        decodeRoundTrip("Enquirer", "/flows/Enquirer.rmls", null);
     }
 
     @Test
     @DisplayName("P-IO 3/8 — GradRate.rmls: full round trip, equal cells/keys")
     void gradRateRoundTrip() throws Exception {
-        decodeRoundTrip("GradRate", "Test/GradRate.rmls", null);
+        decodeRoundTrip("GradRate", "/flows/GradRate.rmls", null);
     }
 
     @Test
     @DisplayName("P-IO 4/8 — X4capital.rmls: full round trip, equal cells/keys")
     void x4capitalRoundTrip() throws Exception {
-        decodeRoundTrip("X4capital", "Test/X4capital.rmls", null);
+        decodeRoundTrip("X4capital", "/flows/X4capital.rmls", null);
     }
 
     @Test
     @DisplayName("P-IO 5/8 — alumni.rmls: full round trip, equal cells/keys")
     void alumniRoundTrip() throws Exception {
-        decodeRoundTrip("alumni", "Test/alumni.rmls", null);
+        decodeRoundTrip("alumni", "/flows/alumni.rmls", null);
     }
 
     @Test
     @DisplayName("P-IO 6/8 — Test11/cfh/t7gutyu.rmls: 0-byte era artifact (dead-in-source) fails decode")
     void t7gutyuEmptyArtifactFailsDecode() throws Exception {
-        emptyArtifactFailsDecode("t7gutyu", "Test/Test11/cfh/t7gutyu.rmls");
+        emptyArtifactFailsDecode("t7gutyu", "/flows/Test11/cfh/t7gutyu.rmls");
     }
 
     @Test
     @DisplayName("P-IO 7/8 — Test11/flow1.rmls: full round trip")
     void flow1RoundTrip() throws Exception {
-        decodeRoundTrip("flow1", "Test/Test11/flow1.rmls", null);
+        decodeRoundTrip("flow1", "/flows/Test11/flow1.rmls", null);
     }
 
     @Test
     @DisplayName("P-IO 8/8 — Test11/sssssssss.rmls: 0-byte era artifact (dead-in-source) fails decode")
     void sssssssssEmptyArtifactFailsDecode() throws Exception {
-        emptyArtifactFailsDecode("sssssssss", "Test/Test11/sssssssss.rmls");
+        emptyArtifactFailsDecode("sssssssss", "/flows/Test11/sssssssss.rmls");
     }
 
     // ------------------------------------------------------------ helper --
@@ -142,8 +144,7 @@ class RmlsProbeIT {
      */
     private static void decodeRoundTrip(String name, String eraPath,
             List<String> expectedKeys) throws Exception {
-        String eraXml = new String(Files.readAllBytes(new File(eraPath).toPath()),
-                StandardCharsets.UTF_8);
+        String eraXml = readFixture(eraPath);
         String stripped = stripIconAttributes(eraXml);
         String path = "target/rmls-probe-" + name + ".rmls";
         Files.write(new File(path).toPath(),
@@ -274,13 +275,27 @@ class RmlsProbeIT {
      */
     private static void emptyArtifactFailsDecode(String name, String eraPath)
             throws Exception {
-        byte[] bytes = Files.readAllBytes(new File(eraPath).toPath());
+        byte[] bytes;
+        try (InputStream in = RmlsProbeIT.class.getResourceAsStream(eraPath)) {
+            assertNotNull(in, "P-IO[" + name + "]: fixture " + eraPath);
+            bytes = in.readAllBytes();
+        }
         assertEquals(0, bytes.length,
                 "P-IO[" + name + "]: the artifact is 0-byte at base");
-        assertThrows(Exception.class, () -> RMXMLLoader.loadXML(eraPath),
+        String path = "target/rmls-empty-" + name + ".rmls";
+        Files.write(new File(path).toPath(), bytes);
+        assertThrows(Exception.class, () -> RMXMLLoader.loadXML(path),
                 "P-IO[" + name + "]: an empty era artifact must fail decode");
         System.out.println("P-IO ok[" + name + "]: empty artifact rejected"
                 + " (dead-in-source, parity pinned)");
+    }
+
+    /** Reads an era fixture from the test classpath, never the working directory. */
+    private static String readFixture(String eraPath) throws Exception {
+        try (InputStream in = RmlsProbeIT.class.getResourceAsStream(eraPath)) {
+            assertNotNull(in, "fixture " + eraPath);
+            return new String(in.readAllBytes(), StandardCharsets.UTF_8);
+        }
     }
 
     /**

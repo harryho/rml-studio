@@ -406,7 +406,46 @@
         </void> 
        </object> 
       </void> 
-     </void> 
+            <void method="put"> 
+        <string>DEPENDENT</string> 
+        <object class="com.rm.app.graph.Attribute"> 
+         <void property="name"> 
+          <string>Dependent Variable</string> 
+         </void> 
+         <void property="type"> 
+          <string>textfield</string> 
+         </void> 
+         <void property="value"> 
+          <object class="java.util.ArrayList"> 
+          <void method="add"> 
+           <string>X..Passed</string> 
+          </void> 
+          </object> 
+         </void> 
+        </object> 
+       </void> 
+       <void method="put"> 
+        <string>INDEPENDENT</string> 
+        <object class="com.rm.app.graph.Attribute"> 
+         <void property="name"> 
+          <string>Independent Variable</string> 
+         </void> 
+         <void property="type"> 
+          <string>textfield</string> 
+         </void> 
+         <void property="value"> 
+          <object class="java.util.ArrayList"> 
+          <void method="add"> 
+           <string>X..Free.Lunch</string> 
+          </void> 
+          <void method="add"> 
+           <string>Median.Income</string> 
+          </void> 
+          </object> 
+         </void> 
+        </object> 
+       </void> 
+</void> 
      <void property="id"> 
       <string>MR_1229951725750</string> 
      </void> 
@@ -522,11 +561,67 @@
          <string>textfield</string> 
         </void> 
         <void property="value"> 
-         <string>c:\\data\\Enquirer.txt</string> 
+         <string>demo/data/Enquirer.txt</string> 
         </void> 
        </object> 
       </void> 
-     </void> 
+            <void method="put"> 
+        <string>ATTR_DATA_MODEL_LOCATION</string> 
+        <object class="com.rm.app.graph.Attribute"> 
+         <void property="name"> 
+          <string>Data location</string> 
+         </void> 
+         <void property="type"> 
+          <string>textfield</string> 
+         </void> 
+         <void property="value"> 
+          <string>demo/data/Enquirer.txt</string> 
+         </void> 
+        </object> 
+       </void> 
+       <void method="put"> 
+        <string>ATTR_DATA_MODEL_TYPE</string> 
+        <object class="com.rm.app.graph.Attribute"> 
+         <void property="name"> 
+          <string>Data Type</string> 
+         </void> 
+         <void property="type"> 
+          <string>textfield</string> 
+         </void> 
+         <void property="value"> 
+          <string>Raw data</string> 
+         </void> 
+        </object> 
+       </void> 
+       <void method="put"> 
+        <string>ATTR_DATA_MODEL_SEPERATION</string> 
+        <object class="com.rm.app.graph.Attribute"> 
+         <void property="name"> 
+          <string>Separation</string> 
+         </void> 
+         <void property="type"> 
+          <string>textfield</string> 
+         </void> 
+         <void property="value"> 
+          <string>\t</string> 
+         </void> 
+        </object> 
+       </void> 
+       <void method="put"> 
+        <string>ATTR_DATA_MODEL_DATA_NAME</string> 
+        <object class="com.rm.app.graph.Attribute"> 
+         <void property="name"> 
+          <string>Data name</string> 
+         </void> 
+         <void property="type"> 
+          <string>textfield</string> 
+         </void> 
+         <void property="value"> 
+          <string>Enquirer</string> 
+         </void> 
+        </object> 
+       </void> 
+</void> 
      <void property="id"> 
       <string>IMD_1229951718765</string> 
      </void> 
@@ -621,7 +716,21 @@
         </void> 
        </object> 
       </void> 
-     </void> 
+            <void method="put"> 
+        <string>ATTR_EVALUATION_LOG_FUNCTION</string> 
+        <object class="com.rm.app.graph.Attribute"> 
+         <void property="name"> 
+          <string>Logic Function</string> 
+         </void> 
+         <void property="type"> 
+          <string>textfield</string> 
+         </void> 
+         <void property="value"> 
+          <string>&lt;0.10</string> 
+         </void> 
+        </object> 
+       </void> 
+</void> 
      <void property="id"> 
       <string>P-value_1229951752453</string> 
      </void> 
@@ -792,7 +901,21 @@
         </void> 
        </object> 
       </void> 
-     </void> 
+            <void method="put"> 
+        <string>ATTR_EVALUATION_LOG_FUNCTION</string> 
+        <object class="com.rm.app.graph.Attribute"> 
+         <void property="name"> 
+          <string>Logic Function</string> 
+         </void> 
+         <void property="type"> 
+          <string>textfield</string> 
+         </void> 
+         <void property="value"> 
+          <string>&gt;0.50</string> 
+         </void> 
+        </object> 
+       </void> 
+</void> 
      <void property="id"> 
       <string>R-square_1229951749984</string> 
      </void> 

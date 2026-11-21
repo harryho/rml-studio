@@ -58,7 +58,7 @@ class TextWindowProbeIT {
         assertNotNull(RMEngine.MAINRCONSOLE,
                 "RMEngine.MAINRCONSOLE must be bound after RMEngine init");
         String audit = RMEngine.executeAndWaitReturn(
-                "audit <- read.table('data/my/Audit.txt', header=TRUE, sep=\"\\t\")",
+                "audit <- read.table('demo/data/Audit.txt', header=TRUE, sep=\"\\t\")",
                 60_000L, false);
         assertFalse(audit.contains("Error"), "fixture load: " + audit);
         String ols = RMEngine.executeAndWaitReturn(

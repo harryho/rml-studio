@@ -27,7 +27,7 @@ jobs:
         run: |
           for /f %%i in ('Rscript -e "cat(Sys.getenv('R_LIBS_USER'))"') do set PINNED_LIB=%%i
           echo R_LIBS_USER=%PINNED_LIB%>> "%GITHUB_ENV%"
-          Rscript src/main/r/setup-r-packages.R
+          Rscript r/setup-r-packages.R
         shell: cmd
 
       - name: Bootstrap vendored jars

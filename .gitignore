@@ -1,6 +1,6 @@
 # build
 target/
-dist-win/
+dist/
 *-win.jar
 
 # runtime state (created by the app)

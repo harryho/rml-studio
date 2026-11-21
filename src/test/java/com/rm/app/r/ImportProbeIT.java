@@ -24,7 +24,7 @@ import com.rm.app.r.flow.RFlowProperties;
  * {@code -Dtest=ImportProbeIT} reports {@code Tests run: 1, Failures: 0}).
  *
  * <p>Builds the app's own {@link RDataImportComponent} over
- * {@code data/my/Audit.txt} with the same {@code ATTR_DATA_MODEL_*} keys the
+ * {@code demo/data/Audit.txt} with the same {@code ATTR_DATA_MODEL_*} keys the
  * import dialog writes ({@code RMImportDataDialogBuilder}), runs
  * {@code validation()} + the component's own {@code getRCommand} statement
  * through the {@link RMEngine} facade, and asserts the plan's recorded
@@ -67,7 +67,7 @@ class ImportProbeIT {
                         RDataImportComponent.VALUEOF_DATA_MODEL_TYPE_RAWDATA));
         dataMap.put(RDataImportComponent.ATTR_DATA_MODEL_LOCATION,
                 attr(RDataImportComponent.ATTR_DATA_MODEL_LOCATION,
-                        "data/my/Audit.txt"));
+                        "demo/data/Audit.txt"));
         dataMap.put(RDataImportComponent.ATTR_DATA_MODEL_DATA_NAME,
                 attr(RDataImportComponent.ATTR_DATA_MODEL_DATA_NAME, "audit"));
         // separation stores the ESCAPE text "\t" (two chars) exactly as the GUI
@@ -87,8 +87,8 @@ class ImportProbeIT {
         String cmd = comp.getRCommand(new RFlowProperties());
         assertTrue(cmd.contains("read.csv"),
                 "component statement must be the read.csv import path: " + cmd);
-        assertTrue(cmd.contains("data/my/Audit.txt"),
-                "component statement must target data/my/Audit.txt: " + cmd);
+        assertTrue(cmd.contains("demo/data/Audit.txt"),
+                "component statement must target demo/data/Audit.txt: " + cmd);
 
         String echo = RMEngine.executeAndWaitReturn(cmd, 60_000L, false);
         assertEchoOk(echo);

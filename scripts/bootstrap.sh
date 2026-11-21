@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # One-time bootstrap: installs the vendored thirdparty jars into the project-local Maven repo
-# (rm/rm/.m2) so the reactor can resolve them, and copies the reload4j jar into thirdparty/
+# (<repo>/.m2) so the reactor can resolve them, and copies the reload4j jar into thirdparty/
 # so the shipped/runtime classpath equals the jar manifest's Class-Path (classpath gate).
 set -euo pipefail
 cd "$(dirname "$0")/.."

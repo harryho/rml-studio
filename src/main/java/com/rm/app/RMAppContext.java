@@ -146,9 +146,10 @@ public class RMAppContext extends RMAppConst {
 
 	private static boolean looksLikeRoot(File dir) {
 		return new File(dir, "pom.xml").isFile()
-				|| new File(dir, "data" + File.separator + "my").isDirectory()
+				|| new File(dir, "demo").isDirectory()
 				|| new File(dir, "rmflow").isDirectory()
-				|| new File(dir, "log4j.properties").isFile();
+				|| new File(dir, "config" + File.separator + "log4j.properties")
+						.isFile();
 	}
 
 	public Map getAll() {

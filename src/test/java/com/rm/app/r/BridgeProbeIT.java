@@ -66,7 +66,7 @@ public class BridgeProbeIT {
 		// --- P-OLS statement through the facade ---
 		// probe-side fixture: the audit frame (P-IMPORT owns the app's own import path)
 		RMEngine.executeAndWaitReturn(
-				"audit <- read.table('data/my/Audit.txt', header=TRUE, sep=\"\\t\")",
+				"audit <- read.table('demo/data/Audit.txt', header=TRUE, sep=\"\\t\")",
 				30L, false);
 		String echoOls = RMEngine.executeAndWaitReturn(
 				"ols <- lm(Finished ~ Delay + Quality, data=audit)", 30L, false);

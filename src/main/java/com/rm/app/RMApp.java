@@ -32,6 +32,7 @@ import javax.swing.JMenuBar;
 import javax.swing.JPanel;
 import javax.swing.UIManager;
 
+import de.muntjak.tinylookandfeel.Theme;
 import org.jgraph.JGraph;
 import org.jgraph.event.GraphModelEvent;
 import org.jgraph.event.GraphModelListener;
@@ -123,12 +124,29 @@ public class RMApp extends JFrame implements GraphModelListener, KeyListener,
 		}
 	}
 
+	/**
+	 * Loads the shipped TinyLaF theme explicitly. TinyLaF's own search only
+	 * looks for {@code /Default.theme} at the classpath root, in the user home
+	 * and in the working directory, so a resource under {@code themes/} is
+	 * invisible to it. The load must happen before the look-and-feel
+	 * initialises its defaults; {@code CUSTOM_STYLE} is the style id TinyLaF
+	 * itself uses for a loaded file. Failure is non-fatal: TinyLaF then falls
+	 * back to its YQ default theme.
+	 */
+	private static void loadApplicationTheme() {
+		URL theme = RMApp.class.getResource("/themes/Default.theme");
+		if (theme != null && Theme.loadTheme(theme, Theme.CUSTOM_STYLE)) {
+			Theme.style = Theme.CUSTOM_STYLE;
+		}
+	}
+
 	public RMApp() {
 		// welcome image window
 		StartupWindow startup = new StartupWindow(this);
 		try {
 			JDialog.setDefaultLookAndFeelDecorated(true);
 			JFrame.setDefaultLookAndFeelDecorated(true);
+			loadApplicationTheme();
 			UIManager
 					.setLookAndFeel("de.muntjak.tinylookandfeel.TinyLookAndFeel");
 			// TinyLaF 1.3.8's own file-chooser UI dies on modern JDKs: its

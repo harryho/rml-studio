@@ -59,7 +59,7 @@ import com.rm.app.validate.RMFlowValidator;
  * source/target ids (rule01/rule02 input).
  *
  * <p>F3 GUI-equivalent attr writes (lead ruling F3, probe-side, no product
- * edit): data cell ATTR_DATA_MODEL_TYPE=Raw data / LOCATION=data/my/Audit.txt /
+ * edit): data cell ATTR_DATA_MODEL_TYPE=Raw data / LOCATION=demo/data/Audit.txt /
  * DATA_NAME=audit / SEPERATION= the two-char escape text {@code \t}; equation
  * cell DEPENDENT=[Finished], INDEPENDENT=[Delay, Quality] as {@link Attribute}s
  * holding {@code List}. P-OLS numbers stay binding (plan 217).
@@ -288,7 +288,7 @@ class FlowProbeIT {
                         RDataImportComponent.VALUEOF_DATA_MODEL_TYPE_RAWDATA));
         data.getDataMap().put(RDataImportComponent.ATTR_DATA_MODEL_LOCATION,
                 attr(RDataImportComponent.ATTR_DATA_MODEL_LOCATION,
-                        "data/my/Audit.txt"));
+                        "demo/data/Audit.txt"));
         data.getDataMap().put(RDataImportComponent.ATTR_DATA_MODEL_DATA_NAME,
                 attr(RDataImportComponent.ATTR_DATA_MODEL_DATA_NAME, "audit"));
         data.getDataMap().put(RDataImportComponent.ATTR_DATA_MODEL_SEPERATION,

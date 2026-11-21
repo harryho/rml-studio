@@ -8,7 +8,7 @@ import java.io.File;
  *
  * <p>Flows are written by the era encoder, which persisted whatever the user
  * picked at import time. The shipped demos now carry portable relative paths
- * ({@code data/my/alumni1.txt}); user flows may still carry an absolute path,
+ * ({@code demo/data/alumni1.txt}); user flows may still carry an absolute path,
  * which is the user's explicit choice and passes through untouched.
  */
 public final class AppPaths {

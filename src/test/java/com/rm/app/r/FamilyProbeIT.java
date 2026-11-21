@@ -24,7 +24,7 @@ import com.rm.app.RMAppContext;
  *
  * <p>Every assertion compares against plan.md §Recorded baseline values
  * (R 4.3.3, `.agents/baseline/rlib`, era pins sem 0.9-21 + car 1.2-9, dataset
- * {@code data/my/Audit.txt}, formula {@code Finished ~ Delay + Quality}), tolerance 1e-6.
+ * {@code demo/data/Audit.txt}, formula {@code Finished ~ Delay + Quality}), tolerance 1e-6.
  *
  * <p>The statements below are the app's own text (plan §Recorded baselines, "Statement"
  * column). They run through the {@link RMEngine} facade so the console-echo path is
@@ -44,7 +44,7 @@ class FamilyProbeIT {
 
     private static final double TOL = 1e-6;
     private static final String AUDIT_FIXTURE =
-            "audit <- read.table('data/my/Audit.txt', header=TRUE, sep=\"\\t\")";
+            "audit <- read.table('demo/data/Audit.txt', header=TRUE, sep=\"\\t\")";
 
     @BeforeEach
     void ensureBridge() throws Exception {
