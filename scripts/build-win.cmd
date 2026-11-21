@@ -4,7 +4,7 @@ REM Requires JDK 25 and Maven (Maven 3.9+, JDK 25) - the pom enforces both;
 REM these checks fail fast with a readable message instead of a Maven stack.
 REM Optional: JAVA_HOME, MVN (full path to mvn.cmd), RPKG_HOME.
 setlocal
-cd /d "%~dp0"
+cd /d "%~dp0.."
 
 if not defined JAVA_HOME if exist "%USERPROFILE%\scoop\apps\temurin25-jdk\current\bin\java.exe" set "JAVA_HOME=%USERPROFILE%\scoop\apps\temurin25-jdk\current"
 if not defined JAVA_HOME (
@@ -33,20 +33,20 @@ if "%1"=="app-image" goto :appimage
 echo usage: build-win.cmd package^|test^|app-image & exit /b 2
 
 :package
-cd /d "%~dp0"
+cd /d "%~dp0.."
 call "%MVN%" -q -Dmaven.repo.local=.m2 package || exit /b 1
 copy /y target\rmls-1.0.0.jar rmls-1.0.0-win.jar >nul
 echo [build-win] package OK -^> rmls-1.0.0-win.jar
 exit /b 0
 
 :test
-cd /d "%~dp0"
+cd /d "%~dp0.."
 call "%MVN%" -Dmaven.repo.local=.m2 verify || exit /b 1
 echo [build-win] verify OK -^> all *ProbeIT rows
 exit /b 0
 
 :appimage
-cd /d "%~dp0"
+cd /d "%~dp0.."
 rem always repackage: a stale -win jar silently ships old code (this trap bit twice)
 call "%~f0" package || exit /b 1
 rem USER DATA GUARD - user flows live in the image at rmflow\My Flows; a rebuild

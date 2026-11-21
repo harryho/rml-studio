@@ -27,20 +27,20 @@ jobs:
         run: |
           for /f %%i in ('Rscript -e "cat(Sys.getenv('R_LIBS_USER'))"') do set PINNED_LIB=%%i
           echo R_LIBS_USER=%PINNED_LIB%>> "%GITHUB_ENV%"
-          Rscript src/rmls/src/main/r/setup-r-packages.R
+          Rscript src/main/r/setup-r-packages.R
         shell: cmd
 
       - name: Bootstrap vendored jars
-        run: src\rmls\bootstrap.bat
+        run: scripts\bootstrap.bat
         shell: cmd
 
       - name: Build (engine-free)
-        # bootstrap.bat installs com.thirdparty into the module-local repo; the
+        # bootstrap.bat installs com.thirdparty into the project-local repo; the
         # reactor must be pointed at it or every vendored dependency fails to
         # resolve (build-win.cmd has always passed this flag).
-        run: mvn -f src\rmls\pom.xml -Dmaven.repo.local=src\rmls\.m2 -B package
+        run: mvn -Dmaven.repo.local=.m2 -B package
         shell: cmd
 
       - name: Probe suite (full, verify)
-        run: mvn -f src\rmls\pom.xml -Dmaven.repo.local=src\rmls\.m2 -B verify
+        run: mvn -Dmaven.repo.local=.m2 -B verify
         shell: cmd

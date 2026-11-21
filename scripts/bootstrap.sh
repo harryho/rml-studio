@@ -3,7 +3,7 @@
 # (rm/rm/.m2) so the reactor can resolve them, and copies the reload4j jar into thirdparty/
 # so the shipped/runtime classpath equals the jar manifest's Class-Path (classpath gate).
 set -euo pipefail
-cd "$(dirname "$0")"
+cd "$(dirname "$0")/.."
 MVN=${MVN:-mvn}
 REPO="$PWD/.m2"
 inst () { # file-in-thirdparty artifactId version

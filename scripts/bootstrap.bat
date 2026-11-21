@@ -4,7 +4,7 @@ rem Maven repo (.m2) so the reactor can resolve them, and copies the reload4j ja
 rem thirdparty/ so the shipped/runtime classpath equals the jar manifest's Class-Path.
 rem Requires mvn on PATH (or the MVN variable) and the JDK the build will use (25).
 setlocal
-cd /d "%~dp0"
+cd /d "%~dp0.."
 if "%MVN%"=="" set MVN=mvn
 set REPO=%CD%\.m2
 
