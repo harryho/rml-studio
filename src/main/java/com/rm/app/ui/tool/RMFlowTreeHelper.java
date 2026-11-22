@@ -35,6 +35,7 @@ public class RMFlowTreeHelper { // extends JPanel {
 	private static String REMOVE_OPEN_FLOW = "REMOVE_OPEN_FLOW";
 	private static String ADD_FOLDER_NEW_FLOW = "ADD_FOLDER_NEW_FLOW";
 	private static String ADD_FOLDER_NEW_FLOW_REMOVE = "ADD_FOLDER_NEW_FLOW_REMOVE";
+	private static String READ_ONLY_OPEN = "READ_ONLY_OPEN";
 
 	/** Construct a RMFlowTreeHelper */
 	public static JTree genRMFlowTree(String fileName) {
@@ -43,7 +44,22 @@ public class RMFlowTreeHelper { // extends JPanel {
 		File dir = new File(fileName);
 
 		// Make a tree list with all the nodes, and make it a JTree
-		final JTree tree = new JTree(addNodes(null, dir));
+		RMFlowTreeNode root = addNodes(null, dir);
+
+		// The demo library (Harry, 2026-11-22): a read-only node over
+		// <app>/demo/flows holding the shipped flows users open and run
+		// directly. My Flows / Company Flows stay user-owned — Save As
+		// never lands in the demo node and Remove is not offered there.
+		if (RMAppContext.rmDemoFlowPath != null) {
+			File demoDir = new File(RMAppContext.rmDemoFlowPath);
+			if (demoDir.isDirectory()) {
+				RMFlowTreeNode demoRoot = addNodes(null, demoDir);
+				demoRoot.setUserObject("demo");
+				root.add(demoRoot);
+			}
+		}
+
+		final JTree tree = new JTree(root);
 
 		// Add a listener
 		tree.addTreeSelectionListener(new TreeSelectionListener() {
@@ -109,12 +125,14 @@ public class RMFlowTreeHelper { // extends JPanel {
 		}
 		Vector<String> ol = new Vector<String>();
 		String[] tmp = dir.list();
-		for (int i = 0; i < tmp.length; i++) {
-			if (tmp[i].startsWith("."))
-				continue;
-			else
-				ol.addElement(tmp[i]);
+		if (tmp != null) {
+			for (int i = 0; i < tmp.length; i++) {
+				if (tmp[i].startsWith("."))
+					continue;
+				else
+					ol.addElement(tmp[i]);
 
+			}
 		}
 
 		// Collections.sort(ol, String.CASE_INSENSITIVE_ORDER);
@@ -244,6 +262,12 @@ public class RMFlowTreeHelper { // extends JPanel {
 				paraItem.setEnabled(false);
 				paraItemAdd.setEnabled(false);
 				paraItemOpen.setEnabled(true);
+			} else if (READ_ONLY_OPEN.equals(type)) {
+				// demo-library leaves: open and run only — never remove
+				paraItem.setEnabled(false);
+				paraItemAdd.setEnabled(false);
+				paraItemRm.setEnabled(false);
+				paraItemOpen.setEnabled(true);
 			} else if (!ADD_FOLDER_NEW_FLOW_REMOVE.equals(type)) {
 				paraItem.setEnabled(false);
 				paraItemAdd.setEnabled(false);
@@ -265,7 +289,12 @@ public class RMFlowTreeHelper { // extends JPanel {
 					.getLastPathComponent();
 			DefaultMutableTreeNode parentNode = (DefaultMutableTreeNode) parentPath
 					.getLastPathComponent();
-			if (("My Flows".equals(currNode.getUserObject()) || "Company Flows"
+			if (underDemoNode(path)) {
+				// the read-only demo library: its leaves open and run; the
+				// node itself offers nothing but Refresh
+				type = "demo".equals(currNode.getUserObject()) ? ""
+						: READ_ONLY_OPEN;
+			} else if (("My Flows".equals(currNode.getUserObject()) || "Company Flows"
 					.equals(currNode.getUserObject()))
 					&& parentNode.isRoot()) {
 				type = ADD_FOLDER_NEW_FLOW;
@@ -276,6 +305,16 @@ public class RMFlowTreeHelper { // extends JPanel {
 			}
 		}
 		return type;
+	}
+
+	/** True when any node on the path is the read-only demo root. */
+	private static boolean underDemoNode(TreePath path) {
+		for (Object o : path.getPath()) {
+			DefaultMutableTreeNode n = (DefaultMutableTreeNode) o;
+			if ("demo".equals(n.getUserObject()))
+				return true;
+		}
+		return false;
 	}
 
 }
