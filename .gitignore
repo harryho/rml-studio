@@ -12,3 +12,9 @@ _F.LOCK
 # dev
 .m2/
 *.log
+
+# engagement records (kept in history, untracked going forward)
+notes/
+
+# engagement records (kept on disk, untracked going forward)
+omh.config.yaml
