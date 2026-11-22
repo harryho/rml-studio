@@ -78,6 +78,15 @@
         <groupId>org.apache.maven.plugins</groupId><artifactId>maven-failsafe-plugin</artifactId><version>3.2.5</version>
         <configuration>
           <includes><include>**/*ProbeIT.java</include></includes>
+          <!-- The probe suite is designed headless (RMEngine.exit answers
+               "don't save" without the Save-workspace modal; BridgeProbeIT
+               C-11 documents the contract). Without this pin the suite runs
+               non-headless on a desktop session and the modal pops on the
+               human's screen mid-gate, blocking the run forever (2026-11-22
+               incident: gate froze at 7444 bytes for 40+ minutes). -->
+          <systemPropertyVariables>
+            <java.awt.headless>true</java.awt.headless>
+          </systemPropertyVariables>
         </configuration>
         <executions>
           <execution><goals><goal>integration-test</goal><goal>verify</goal></goals></execution>
