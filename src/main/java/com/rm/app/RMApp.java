@@ -210,7 +210,9 @@ public class RMApp extends JFrame implements GraphModelListener, KeyListener,
 
 		setJMenuBar(menuBar);
 		// Dimension screen = Toolkit.getDefaultToolkit().getScreenSize();
-		setPreferredSize(new Dimension(950, 720));
+		// Harry 2026-11-22: default main window +25% (was 950x720) — the
+		// extra room fits the widened Research Flows dock.
+		setPreferredSize(new Dimension((int) (950 * 1.25), (int) (720 * 1.25)));
 
 		// MouseMotionListener mouseListener = (MouseMotionListener)object;
 		addMouseMotionListener((MouseMotionListener) RMAppContext
