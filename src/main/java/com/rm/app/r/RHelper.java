@@ -14,6 +14,7 @@ import com.rm.app.log.RMLogger;
 import com.rm.app.r.component.data.RDataComponent;
 import com.rm.app.r.component.data.RDataHelper;
 import com.rm.app.r.component.data.RDataImportComponent;
+import com.rm.app.r.component.data.RDataSplitComponent;
 import com.rm.app.r.component.equation.RDefaultEQComponent;
 import com.rm.app.r.component.equation.REQComponent;
 import com.rm.app.r.component.equation.RSEMComponent;
@@ -21,7 +22,12 @@ import com.rm.app.r.component.estimation.RESComponent;
 import com.rm.app.r.component.estimation.RGLSComponent;
 import com.rm.app.r.component.estimation.RMLEComponent;
 import com.rm.app.r.component.estimation.RMRComponent;
+import com.rm.app.r.component.model.RModelComponent;
+import com.rm.app.r.component.model.RNNComponent;
+import com.rm.app.r.component.model.RPredictComponent;
 import com.rm.app.r.component.evaluation.RAutoCorrectComponent;
+import com.rm.app.r.component.evaluation.RAccuracyComponent;
+import com.rm.app.r.component.evaluation.RConfusionComponent;
 import com.rm.app.r.component.evaluation.RCookComponent;
 import com.rm.app.r.component.evaluation.RDffitsComponent;
 import com.rm.app.r.component.evaluation.REVComponent;
@@ -152,6 +158,15 @@ public class RHelper {
 		    List<String> def_independ_var = new ArrayList<String>();
 
 		    RDataComponent dataCom = RDataHelper.buildDataComponent(cell);
+		    if (dataCom instanceof RDataSplitComponent) {
+			// the split consumes the upstream frame name — the cell's explicit input
+			// wins, else the name carried by the flow properties (the import chain)
+			RDataSplitComponent split = (RDataSplitComponent) dataCom;
+			String explicitInput = cell.getParaStringValue(RDataSplitComponent.ATTR_SPLIT_INPUT);
+			if (explicitInput == null || "".equals(explicitInput.trim())) {
+			    split.setSourceData(properties.getDataParaName());
+			}
+		    }
 		    dataCom.validation();
 
 		    dataCom = RDataHelper.getDefaultVariables(dataCom, def_independ_var, def_depend_var);
@@ -546,7 +561,10 @@ public class RHelper {
 
 		    Attribute att = (Attribute) cell.getDataMap().get(REVComponent.ATTR_EVALUATION_LOG_FUNCTION);
 
-		    String value = (String) att.getValue();
+		    // CAP-T1 fix (lead, 2026-11-22): evaluation rows without a logic
+		    // function (e.g. evaluation.confusion) must not NPE the dispatch —
+		    // the value flows only to components that declare an accExpress.
+		    String value = att == null ? null : (String) att.getValue();
 
 		    if (REVComponent.TYPE_EVALUATION_RS.equals(cell.getKey())) {
 			RRSquareComponent rsquare = new RRSquareComponent(cell.getKey(), value);
@@ -596,9 +614,47 @@ public class RHelper {
 			RHATComponent hat = new RHATComponent(cell.getKey(), value);
 			hat.validation();
 			flow.addItem(hat);
+		    }else if (RAccuracyComponent.TYPE_EVALUATION_ACCURACY.equals(cell.getKey())) {
+			// CAP-T1 fix (lead, 2026-11-22): argument order was shifted —
+			// the constructor is (key, pred, refData, refVar, accExpress);
+			// the logic-function value belongs LAST, not in the pred slot.
+			RAccuracyComponent acc = new RAccuracyComponent(cell.getKey(),
+				paraValue(cell, RAccuracyComponent.ATTR_EVAL_PRED),
+				paraValue(cell, RAccuracyComponent.ATTR_EVAL_REF_DATA),
+				paraValue(cell, RAccuracyComponent.ATTR_EVAL_REF_VAR),
+				value);
+			acc.validation();
+			flow.addItem(acc);
+		    }else if (RConfusionComponent.TYPE_EVALUATION_CONFUSION.equals(cell.getKey())) {
+			RConfusionComponent cm = new RConfusionComponent(cell.getKey(),
+				paraValue(cell, RConfusionComponent.ATTR_EVAL_PRED),
+				paraValue(cell, RConfusionComponent.ATTR_EVAL_REF_DATA),
+				paraValue(cell, RConfusionComponent.ATTR_EVAL_REF_VAR));
+			cm.validation();
+			flow.addItem(cm);
 		    }
-		    
-		    
+
+
+		} else if (RModelComponent.TYPE_MODEL.equals(cellType)) {
+		    if (RModelComponent.TYPE_MODEL_NN.equals(cell.getKey())) {
+			RNNComponent nn = new RNNComponent(cell.getKey(),
+				paraValue(cell, RNNComponent.ATTR_MODEL_FORMULA),
+				paraValue(cell, RNNComponent.ATTR_MODEL_DATA),
+				paraValue(cell, RNNComponent.ATTR_MODEL_SIZE),
+				paraValue(cell, RNNComponent.ATTR_MODEL_MAXIT),
+				paraValue(cell, RNNComponent.ATTR_MODEL_SEED),
+				paraValue(cell, RNNComponent.ATTR_MODEL_VAR));
+			nn.validation();
+			flow.addItem(nn);
+		    } else if (RModelComponent.TYPE_MODEL_PREDICT.equals(cell.getKey())) {
+			RPredictComponent pred = new RPredictComponent(cell.getKey(),
+				paraValue(cell, RPredictComponent.ATTR_PREDICT_MODEL_VAR),
+				paraValue(cell, RPredictComponent.ATTR_PREDICT_NEWDATA),
+				paraValue(cell, RPredictComponent.ATTR_PREDICT_OUTPUT));
+			pred.validation();
+			flow.addItem(pred);
+		    }
+
 		} else if (REXComponent.TYPE_EXPLANATION.equals(cellType)) {
 		    if (REXComponent.TYPE_EXPLANATION_STD.equals(cell.getKey())) {
 			RSTDExComponent std = new RSTDExComponent(cell.getKey());
@@ -741,6 +797,15 @@ public class RHelper {
 	    CURRENT_OUTPUT_TEXT_WINDOW = null;
 	}
 
+    }
+
+    /** a cell parameter value by attribute id (null-safe empty string) */
+    private static String paraValue(RMGraphCell cell, String attrId) {
+	Attribute att = (Attribute) cell.getDataMap().get(attrId);
+	if (att != null && att.getValue() != null) {
+	    return (String) att.getValue();
+	}
+	return "";
     }
 
     /**
