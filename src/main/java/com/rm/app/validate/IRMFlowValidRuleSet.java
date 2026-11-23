@@ -9,9 +9,8 @@ import com.rm.app.r.component.model.RModelComponent;
 
 public interface IRMFlowValidRuleSet {
 
-    // E1-approved 2026-11-22 (Harry): the research-flow struct gains the model
-    // stage after estimation. Stages are ordering constraints, not requirements —
-    // a flow presents its families in this order, skipping absent stages.
+    // Stages are ordering constraints, not requirements: a flow presents
+    // its families in this order, skipping the ones it does not use.
     String[] RMFLOW_STRUCT = { RDataComponent.TYPE_DATA_MODEL, REQComponent.TYPE_EQUATION,
 	    RESComponent.TYPE_ESTIMATION, RModelComponent.TYPE_MODEL, REVComponent.TYPE_EVALUATION,
 	    REXComponent.TYPE_EXPLANATION };
@@ -20,8 +19,8 @@ public interface IRMFlowValidRuleSet {
 
     int RM_GLS_RULE_SERVICE = 2;
 
-    // E1-approved 2026-11-22: data admits multi-cell stages (import → split)
-    // and model admits the train → predict pair, so neither is unique any more.
+    // Data admits multi-cell stages (import → split) and model admits the
+    // train → predict pair, so neither family is unique any more.
     String[] RMFLOW_UNIQUE_RCOMPT_TYPE = { REQComponent.TYPE_EQUATION,
 	    RESComponent.TYPE_ESTIMATION, REXComponent.TYPE_EXPLANATION };
 

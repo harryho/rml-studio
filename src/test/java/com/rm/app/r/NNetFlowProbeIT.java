@@ -38,28 +38,28 @@ import com.rm.app.r.flow.RFlowProperties;
 import com.rm.app.validate.RMFlowValidator;
 
 /**
- * CAP-T1 probe — the evaluation pins of notes/tranches/t1-capability-note.md
- * (accuracy ≥ 0.90 AND equal to the recorded reference within ±1e-9; confusion
- * cell-count vector ±0; seed 42, split 0.7, size 5, maxit 1000).
+ * A single-hidden-layer neural network over the iris data, run through the
+ * R engine and checked against recorded reference values.
  *
- * <p>Fixture: the FlowProbeIT GUI-equivalent pattern — cells + ports + edges
- * built exactly as the GUI drag-connect would, no era-file load. Component
- * chain: dataModel.importData(demo/data/iris.csv) → dataModel.splitData
- * (70/30, seed 42) → model.nn (Species ~ ., size 5, maxit 1000, seed 42) →
- * model.predict (type="class") → evaluation.accuracy (≥ 0.9 gate) →
+ * <p>The flow: import(demo/data/iris.csv) → split(70/30, seed 42) →
+ * model.nn(Species ~ ., size 5, maxit 1000, seed 42) →
+ * model.predict(type="class") → evaluation.accuracy(≥ 0.9 gate) →
  * evaluation.confusion.
  *
- * <p>Driver: the FlowProbeIT manual mirror of RFlow.executeFlow minus the GUI
- * tail (declared E2 headless block — GraphWindow/TextWindow/JOptionPane).
- * Items execute synchronously through the RMEngine facade; ERROR fails the
- * test. Readback goes through RMEngine.R.eval, not the echo channel, so the
- * assertion values are the R-side numbers the flow produced.
+ * <p>Fixture: cells, ports and edges are built the way a GUI drag-connect
+ * produces them, so the flow is validated and run through the same code the
+ * studio uses. The driver mirrors RFlow.executeFlow without its GUI tail
+ * (GraphWindow / TextWindow / JOptionPane are unavailable headless);
+ * items run synchronously through the RMEngine facade and an ERROR item
+ * fails the test.
  *
- * <p>Reference recording (E2): the recorded reference constants below were
- * filled from the first green run of this probe at seed 42 on
- * demo/data/iris.csv (the recording event); every later run must reproduce
- * them exactly — accuracy ±1e-9, counts ±0. The ≥ 0.90 floor stays as the
- * platform-tolerant check per the note's E7 discipline.
+ * <p>Readback goes through RMEngine.R.eval, not the console echo, so the
+ * asserted numbers are the ones R produced.
+ *
+ * <p>The recorded constants below come from the first green run of this
+ * probe (seed 42, demo/data/iris.csv); every later run must reproduce them
+ * — accuracy ±1e-9, confusion counts exact. The 0.90 floor stays as a
+ * platform-tolerant check on top of the exact comparison.
  */
 class NNetFlowProbeIT {
 
@@ -70,13 +70,11 @@ class NNetFlowProbeIT {
 	private static final int MAXIT = 1000;
 
 	/**
-	 * Recorded reference — first green run 2026-11-22, seed 42, R 4.x,
-	 * demo/data/iris.csv (SHA-256 b1f0b46c3e27350cbf0f75fb3b7d36adcd997c443e764bf09255126feeb11f31, canonical).
-	 * Filled by the recording event; see Clarifications #4 of the note.
+	 * Reference values recorded from the first green run on
+	 * demo/data/iris.csv (SHA-256
+	 * b1f0b46c3e27350cbf0f75fb3b7d36adcd997c443e764bf09255126feeb11f31):
+	 * 45 test rows, 44 of them correct.
 	 */
-	// golden-master pins recorded from the first green run (lead, 2026-11-22,
-	// R 4.6.2 / nnet 7.3-21 / caret 7.1.0): GfG nnet tutorial values —
-	// 45 test rows, 44/45 correct.
 	private static final double RECORDED_ACCURACY = 0.9777777777777777;
 	private static final int[] RECORDED_CONFUSION_COUNTS = { 12, 0, 0, 0, 15, 0,
 			0, 1, 17 };
@@ -102,12 +100,12 @@ class NNetFlowProbeIT {
 	}
 
 	@Test
-	@DisplayName("CAP-T1 — nnet iris flow runs to the recorded accuracy/confusion pins")
+	@DisplayName("P-NNET — nnet iris flow runs to the recorded accuracy/confusion pins")
 	void nnetFlowMatchesRecordedPins() throws Exception {
 		buildGuiEquivalentFlow();
 		boolean valid = RMFlowValidator.isValidResearchFlow(RMAppContext.getGraph());
 		assertTrue(valid,
-				"CAP-T1: fixture flow must validate before the run — validator said: "
+				"fixture flow must validate before the run — validator said: "
 						+ com.rm.app.validate.RMFlowValidationMessage.getErrorMessage());
 
 		RFlow flow = (RFlow) buildRunnableFlows().get(0);
@@ -127,7 +125,7 @@ class NNetFlowProbeIT {
 				.eval("as.integer(table(pred_class, test$Species))")
 				.asIntegers();
 
-		System.out.println("CAP-T1 measured accuracy=" + accuracy
+		System.out.println("P-NNET measured accuracy=" + accuracy
 				+ " confusion=" + java.util.Arrays.toString(counts));
 
 		assertTrue(accuracy >= 0.90,
@@ -151,7 +149,7 @@ class NNetFlowProbeIT {
 	 * Build the GUI-equivalent synthetic flow: import → split → nn → predict
 	 * → accuracy → confusion, cells with child DefaultPorts, edges port-to-
 	 * port with classifier-key source/target types and cell-id ids — the
-	 * FlowProbeIT fixture pattern applied to the CAP-T1 chain.
+	 * FlowProbeIT fixture pattern applied to this chain.
 	 */
 	private static void buildGuiEquivalentFlow() {
 		bootstrapGraph();
@@ -254,15 +252,15 @@ class NNetFlowProbeIT {
 
 	/**
 	 * Manual mirror of RFlow.executeFlow's item loop minus the GUI tail —
-	 * the FlowProbeIT driver reduced to CAP-T1's chain (no REPROCESS branch:
-	 * none of the CAP-T1 components returns it).
+	 * the FlowProbeIT driver reduced to this chain (no REPROCESS branch:
+	 * none of these components returns it).
 	 */
 	private static void runItemsManually(List items, RFlowProperties props)
 			throws Exception {
 		int guard = 0;
 		for (int i = 0; i < items.size(); i++) {
 			if (++guard > 100) {
-				fail("CAP-T1 driver guard: flow did not terminate");
+				fail("driver guard: flow did not terminate");
 			}
 			RComponent item = (RComponent) items.get(i);
 			if (item instanceof RDataComponent
@@ -279,13 +277,13 @@ class NNetFlowProbeIT {
 					echo = "";
 				}
 				if (RFlow.hasError(echo)) {
-					fail("CAP-T1 component errored (hasError): key="
+					fail("component errored (hasError): key="
 							+ item.getKey() + "\ncmd=" + cmd + "\necho=" + echo);
 				}
 			}
 			int code = item.handleCallBack(new StringBuffer(echo), props);
 			if (code != RComponent.SUCEESS) {
-				fail("CAP-T1 handleCallBack not SUCCESS: key=" + item.getKey()
+				fail("handleCallBack not SUCCESS: key=" + item.getKey()
 						+ " code=" + code + "\ncmd=" + cmd + "\necho=" + echo);
 			}
 		}

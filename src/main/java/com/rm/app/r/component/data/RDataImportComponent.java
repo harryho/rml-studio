@@ -140,11 +140,10 @@ public class RDataImportComponent implements RDataComponent {
 		// work in R on Windows everywhere — fixed with disclosure, P7.
 		String rPath = getDataFile() == null ? null : getDataFile().replace(
 				'\\', '/');
-		// stringsAsFactors = TRUE restores the factor semantics the era app
-		// was built on (R 2.8 default) — modern R >= 4.1 reads character
-		// columns instead, which breaks nnet classification (character
-		// response -> NA/NaN/Inf in the C call) and caret::confusionMatrix
-		// (requires factor reference). CAP-T1 fix, lead, 2026-11-22.
+		// stringsAsFactors = TRUE keeps character columns as factors.
+		// R >= 4.1 defaults to FALSE, which breaks nnet classification
+		// (character response -> NA/NaN/Inf in the C call) and
+		// caret::confusionMatrix (requires a factor reference).
 		return getDataParaName() + " <- read.csv('" + rPath
 				+ "', header = TRUE, row.names = NULL, sep = '"
 				+ getDataSeparation() + "', stringsAsFactors = TRUE)";

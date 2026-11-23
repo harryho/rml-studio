@@ -561,9 +561,9 @@ public class RHelper {
 
 		    Attribute att = (Attribute) cell.getDataMap().get(REVComponent.ATTR_EVALUATION_LOG_FUNCTION);
 
-		    // CAP-T1 fix (lead, 2026-11-22): evaluation rows without a logic
-		    // function (e.g. evaluation.confusion) must not NPE the dispatch —
-		    // the value flows only to components that declare an accExpress.
+		    // Evaluation rows without a logic function (e.g. the confusion
+		    // matrix) have no threshold; the value only reaches the
+		    // components that declare an accExpress.
 		    String value = att == null ? null : (String) att.getValue();
 
 		    if (REVComponent.TYPE_EVALUATION_RS.equals(cell.getKey())) {
@@ -615,9 +615,9 @@ public class RHelper {
 			hat.validation();
 			flow.addItem(hat);
 		    }else if (RAccuracyComponent.TYPE_EVALUATION_ACCURACY.equals(cell.getKey())) {
-			// CAP-T1 fix (lead, 2026-11-22): argument order was shifted —
-			// the constructor is (key, pred, refData, refVar, accExpress);
-			// the logic-function value belongs LAST, not in the pred slot.
+			// The constructor takes (key, pred, refData, refVar,
+			// accExpress): the logic-function value belongs LAST, not
+			// in the pred slot.
 			RAccuracyComponent acc = new RAccuracyComponent(cell.getKey(),
 				paraValue(cell, RAccuracyComponent.ATTR_EVAL_PRED),
 				paraValue(cell, RAccuracyComponent.ATTR_EVAL_REF_DATA),

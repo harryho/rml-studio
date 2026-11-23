@@ -97,8 +97,8 @@ public class RMAppContext extends RMAppConst {
 		// The flow tree walks rmflow/ (a missing dir NPEs dir.list()) and
 		// Save/Open default into these stores, so a fresh checkout must
 		// self-heal them like cache/ above. rmflow/ holds only user-created
-		// flows; the demo library lives in demo/flows and ships with the
-		// repo — it is never created here (Harry 2026-11-22).
+		// flows; the demo library lives in demo/flows, ships with the repo,
+		// and is never created here.
 		a = new File(rmFlowPath);
 		if (!a.exists()) {
 			a.mkdirs();

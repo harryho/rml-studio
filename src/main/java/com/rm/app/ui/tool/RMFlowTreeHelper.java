@@ -46,10 +46,9 @@ public class RMFlowTreeHelper { // extends JPanel {
 		// Make a tree list with all the nodes, and make it a JTree
 		RMFlowTreeNode root = addNodes(null, dir);
 
-		// The demo library (Harry, 2026-11-22): a read-only node over
-		// <app>/demo/flows holding the shipped flows users open and run
-		// directly. My Flows / Company Flows stay user-owned — Save As
-		// never lands in the demo node and Remove is not offered there.
+		// A read-only node over <app>/demo/flows holds the shipped flows
+		// users open and run directly. My Flows / Company Flows stay
+		// user-owned: Save As never lands here and Remove is not offered.
 		if (RMAppContext.rmDemoFlowPath != null) {
 			File demoDir = new File(RMAppContext.rmDemoFlowPath);
 			if (demoDir.isDirectory()) {

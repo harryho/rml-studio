@@ -68,16 +68,16 @@ public class RAccuracyComponent implements REVComponent {
 		return 1500L;
 	}
 
-	// [1] 0.9555556
+	// the console answers "[1] <accuracy>" — e.g. [1] 0.9777778
 	public int handleCallBack(StringBuffer sb, RFlowProperties properties) {
 		String cmd = getRCommand(properties);
 		RMLogger.info(cmd);
 
 		boolean ret = false;
 		String str = sb.toString().trim();
-		// CAP-T1 fix (lead, 2026-11-22): this component's own command contains
-		// [["Accuracy"]] brackets, and the console echo of the command precedes
-		// the "[1] <value>" output — the value sits after the LAST bracket.
+		// The command itself contains [["Accuracy"]] brackets and the
+		// console echoes the command before the "[1] <value>" output, so
+		// the value sits after the LAST bracket.
 		int index = str.lastIndexOf("]");
 		if (index != -1) {
 			String accstr = str.substring(index + 1).trim();

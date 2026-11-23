@@ -64,8 +64,8 @@ public class RepairFlowVisualsIT {
         if (RMAppContext.applicationPath == null) {
             RMAppContext.applicationPath = System.getProperty("user.dir");
         }
-        // the app registers these at startup (RMApp:104); the harness must
-        // do the same or every getString returns "" (palette labels blank)
+        // The app registers this bundle at startup; without it every
+        // getString returns "" and the palette labels come out blank.
         RMResources.addBundle("com.rm.config.rmcomponent");
 
         // ---- harvest semantics from the committed file -----------------

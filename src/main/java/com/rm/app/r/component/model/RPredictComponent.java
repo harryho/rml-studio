@@ -44,12 +44,11 @@ public class RPredictComponent implements RModelComponent {
 
 	// pred_class <- factor(predict(nn_model, newdata = test, type = "class"),
 	//                      levels = nn_model$lev)
-	// factor(..., levels = model$lev) is load-bearing: nnet 7.3-21 on R 4.6
-	// (the pinned app-side environment) returns a CHARACTER vector from
-	// predict(type="class"), while the era contract and the downstream
-	// evaluation components (caret::confusionMatrix) require a factor with
-	// the model's levels. On older R the outer factor() is a no-op.
-	// CAP-T1 fix, lead, 2026-11-22.
+	// factor(..., levels = model$lev) is load-bearing: nnet returns a
+	// CHARACTER vector from predict(type="class"), while the evaluation
+	// components (caret::confusionMatrix) require a factor carrying the
+	// model's levels. On an R whose predict() already returns a factor
+	// the outer factor() is a no-op.
 	public String getRCommand(RFlowProperties properties) {
 		return output + " <- factor(predict(" + modelVar + ", newdata = " + newData
 				+ ", type = \"class\"), levels = " + modelVar + "$lev)";

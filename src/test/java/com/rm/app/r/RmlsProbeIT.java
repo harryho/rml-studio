@@ -40,32 +40,27 @@ import com.rm.app.io.RMXMLLoader;
 import com.rm.app.io.RMXMLSaver;
 
 /**
- * Plan T6 probe row P-IO (C-14, C-15, K-1, K-6), notes/plan.md 256: the
- * .rmls persistence codecs — 8 rows, decode → re-encode → decode, equal
- * cells/keys, one row per real era file under {@code Test/}.
+ * Validates cell identity across the .rmls persistence codecs — 8 rows,
+ * decode → re-encode → decode with equal cells and keys, one row per real
+ * era file under {@code Test/}.
  *
- * <p><b>One documented deviation (lead ruling, disclosed for P6).</b> The
- * literal plan contract starts from the RAW era files, but era files fail
- * decode at RMXMLLoader.java:92 constructing an ImageIcon with a null
- * location (P8 candidate {@code notes/records/era-flow-load-p8-candidate-
- * 2026-11-16.md}, commit 247a852). The icon attribute is display-only cell
- * metadata; this probe strips the {@code <void method="put"><string>icon</string>…}
- * fragments from a COPY of each real era file under {@code target/} and proves
- * the full contract on that basis. Audit additionally asserts its exact
- * six-key inventory.
+ * <p><b>One documented deviation.</b> The files fail to decode at
+ * RMXMLLoader.java:92, which constructs an ImageIcon with a null location.
+ * The icon attribute is display-only cell metadata; this probe strips the
+ * {@code <void method="put"><string>icon</string>…} fragments from a COPY of
+ * each real era file under {@code target/} and proves the full contract on
+ * that basis. Audit additionally asserts its exact six-key inventory.
  *
- * <p><b>Era-faithful graph context (fixture artifact corrected).</b> The
- * product wires the runtime graph's cache through {@code RMGraphFactory}
- * (RMGraphFactory.java:81): {@code new GraphLayoutCache(model, factory, true)}
- * — partial mode, BOUNDS local attributes. Fixture graphs built without that
- * wiring are non-partial, jgraph does not maintain {@code visibleSet}, and
+ * <p><b>Graph context.</b> The product wires the runtime graph's cache
+ * through {@code RMGraphFactory} (RMGraphFactory.java:81):
+ * {@code new GraphLayoutCache(model, factory, true)} — partial mode, BOUNDS
+ * local attributes. Fixture graphs built without that wiring are
+ * non-partial, jgraph does not maintain {@code visibleSet}, and
  * {@code saveToXML} then produces cell-less XML — a fixture artifact, not a
- * product defect (lead, 2026-11-16; supersedes the encode-half wording of the
- * rmapp-delegate-map P8 candidate, amended in that record). This probe wires
- * the cache exactly as the factory does and proves the product codecs
- * end-to-end: era XML (icons stripped) → {@code RMXMLLoader.loadXML} →
- * {@code RMXMLSaver.saveToXML} → {@code loadXML} again → cell/key/edge
- * identity must be equal across the round trip.
+ * product defect. This probe wires the cache exactly as the factory does and
+ * proves the product codecs end-to-end: era XML (icons stripped) →
+ * {@code RMXMLLoader.loadXML} → {@code RMXMLSaver.saveToXML} → {@code loadXML}
+ * again → cell/key/edge identity must be equal across the round trip.
  */
 class RmlsProbeIT {
 

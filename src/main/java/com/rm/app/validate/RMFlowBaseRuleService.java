@@ -80,9 +80,9 @@ public class RMFlowBaseRuleService implements IRMFlowRuleService, IRMFlowValidRu
 		    }
 
 		    if (RDataComponent.TYPE_DATA_MODEL.equals(cell.getClassifierKey())) {
-			// E1-approved 2026-11-22: multi-cell data stages (import →
-			// split) — the root data cell carries one edge; a chained
-			// data cell carries one incoming and one outgoing edge.
+			// A data stage may hold several cells (import → split):
+			// the root cell carries one edge, a chained cell one
+			// incoming and one outgoing edge.
 			if (count == 1 || (count == 2 && in == 1 && out == 1))
 			    isValid = true;
 			else
@@ -103,10 +103,10 @@ public class RMFlowBaseRuleService implements IRMFlowRuleService, IRMFlowValidRu
 				    RMFlowValidationMessage.TYPE_INVALID_COMPONENT);
 		    }
 		} else if (REVComponent.TYPE_EVALUATION.equals(cell.getClassifierKey())) {
-		    // E1-approved 2026-11-22: model-family flows may END at an
-		    // evaluation row (the confusion matrix terminates the nnet
-		    // tutorial story), so evaluation requires an input but no
-		    // longer an outgoing edge. Evaluation → explanation stays legal.
+		    // A flow may END at an evaluation row (the confusion matrix
+		    // closes a classification story), so evaluation requires an
+		    // input but no longer an outgoing edge. Evaluation →
+		    // explanation stays legal.
 		    int in = 0;
 		    int out = 0;
 		    while (iterator.hasNext()) {

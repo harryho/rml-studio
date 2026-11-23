@@ -147,10 +147,11 @@ public class RMFlowValidator implements IRMFlowValidRuleSet  {
 	List list = new ArrayList();
 	String nextId = "0";
 	String eq = "";
-	// E1-approved 2026-11-22: data admits multi-cell stages (import → split)
-	// and model admits train → predict, so stage 0 must select the ROOT data
-	// cell (no incoming edge) — not merely the first data-sourced edge — and
-	// same-family chains advance within their stage like evaluation chains.
+	// A data stage may hold several cells (import → split) and a model
+	// stage several too (train → predict), so stage 0 must select the
+	// ROOT data cell (no incoming edge) — not merely the first
+	// data-sourced edge — and same-family chains advance within their
+	// stage like evaluation chains.
 	boolean rootAdded = false;
 	for (int i = 0; i < flowStruct.length; i++) {
 	    String sourceType = flowStruct[i];
@@ -189,9 +190,9 @@ public class RMFlowValidator implements IRMFlowValidRuleSet  {
 			}
 		    } else if (nextId.equals(edge.getTargetId())
 			    && i == flowStruct.length - 1) {
-			// E1-approved 2026-11-22: the chain terminus may be any
-			// family — model flows end at an evaluation row, classic
-			// flows end at explanation; both enter via this branch.
+			// The chain terminus may be any family: a classification
+			// flow ends at an evaluation row, a classic flow ends at
+			// explanation; both enter via this branch.
 			System.out.println("   LAST   ");
 			RMGraphCell cell = (RMGraphCell) componentMap.get(edge.getTargetId());
 			if (eq.equals(REQComponent.TYPE_EQUATION_SEM)) {
@@ -212,9 +213,9 @@ public class RMFlowValidator implements IRMFlowValidRuleSet  {
     }
 
     /**
-     * E1-approved 2026-11-22: with multi-cell data stages admitted, stage 0 of
-     * the walk must anchor on the ROOT data cell — the one no edge targets —
-     * instead of the first data-sourced edge in scan order.
+     * True when no edge targets the given cell — the anchor of a chain.
+     * With multi-cell data stages, stage 0 must start here rather than at
+     * the first data-sourced edge in scan order.
      */
     private static boolean isRootSource(String sourceId, List edgeList) {
 	for (int k = 0; k < edgeList.size(); k++) {
