@@ -12,7 +12,7 @@ public class RNNComponent implements RModelComponent {
 	public static final String ATTR_MODEL_SIZE = "ATTR_MODEL_SIZE";
 	public static final String ATTR_MODEL_MAXIT = "ATTR_MODEL_MAXIT";
 	public static final String ATTR_MODEL_SEED = "ATTR_MODEL_SEED";
-	public static final String ATTR_MODEL_VAR = "ATTR_MODEL_VAR";
+	public static final String ATTR_MODEL_VAR = RModelComponent.ATTR_MODEL_VAR;
 
 	private String key;
 

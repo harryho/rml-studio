@@ -279,6 +279,16 @@
 			<group>
 				<component key="explanation.std">
 				</component>
+				<component key="explanation.model">
+					<att id="ATTR_EVAL_PRED" name="Prediction Vector" editable="" visible="true" type="textfield" value="pred_class"
+						discription="" />
+					<att id="ATTR_EVAL_REF_DATA" name="Reference Frame" editable="" visible="true" type="textfield" value="test"
+						discription="" />
+					<att id="ATTR_EVAL_REF_VAR" name="Reference Column" editable="" visible="true" type="textfield" value="Species"
+						discription="" />
+					<att id="ATTR_MODEL_VAR" name="Model Variable" editable="" visible="true" type="textfield" value="nn_model"
+						discription="" />
+				</component>
 				<component key="explanation.std4sem" init="N">
 				</component>
 				<component key="explanation.com">

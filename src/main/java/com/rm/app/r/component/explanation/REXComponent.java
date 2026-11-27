@@ -10,6 +10,7 @@ public interface REXComponent extends RComponent {
     public static final String TYPE_EXPLANATION_CUS4SEM = "explanation.cus4sem";
     public static final String TYPE_EXPLANATION_STD4SEM = "explanation.std4sem";
     public static final String TYPE_EXPLANATION_COM4SEM = "explanation.com4sem";
+    public static final String TYPE_EXPLANATION_MODEL = "explanation.model";
     
     public static final String STATEMENT_SIGNIFICANCE = "significance"; 
     public static final String STATEMENT_COEFFICIENTS_TABLE = "coefficients table"; 

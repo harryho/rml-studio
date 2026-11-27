@@ -41,6 +41,7 @@ import com.rm.app.r.component.evaluation.RRmseaComponent;
 import com.rm.app.r.component.evaluation.RRstudentComponent;
 import com.rm.app.r.component.evaluation.RVIFComponent;
 import com.rm.app.r.component.explanation.RComExComponent;
+import com.rm.app.r.component.explanation.RModelExComponent;
 import com.rm.app.r.component.explanation.RCusExComponent;
 import com.rm.app.r.component.explanation.REXComponent;
 import com.rm.app.r.component.explanation.RSTDExComponent;
@@ -674,6 +675,13 @@ public class RHelper {
 		    } else if (REXComponent.TYPE_EXPLANATION_CUS4SEM.equals(cell.getKey())) {
 			RCusExComponent cus = new RCusExComponent(cell.getKey());
 			flow.addItem(cus);
+		    } else if (REXComponent.TYPE_EXPLANATION_MODEL.equals(cell.getKey())) {
+			RModelExComponent model = new RModelExComponent(cell.getKey(),
+				paraValue(cell, RAccuracyComponent.ATTR_EVAL_PRED),
+				paraValue(cell, RAccuracyComponent.ATTR_EVAL_REF_DATA),
+				paraValue(cell, RAccuracyComponent.ATTR_EVAL_REF_VAR),
+				paraValue(cell, RModelComponent.ATTR_MODEL_VAR));
+			flow.addItem(model);
 		    }
 
 		}
