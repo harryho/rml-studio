@@ -18,9 +18,11 @@ import com.rm.app.RMAppContext;
 import com.rm.app.graph.RMGraph;
 import com.rm.app.graph.RMGraphCell;
 import com.rm.app.graph.RMGraphEdge;
+import com.rm.app.r.component.data.RDataComponent;
 import com.rm.app.r.component.equation.REQComponent;
 import com.rm.app.r.component.evaluation.REVComponent;
 import com.rm.app.r.component.explanation.REXComponent;
+import com.rm.app.r.component.model.RModelComponent;
 
 public class RMFlowValidator implements IRMFlowValidRuleSet  {
 
@@ -145,6 +147,12 @@ public class RMFlowValidator implements IRMFlowValidRuleSet  {
 	List list = new ArrayList();
 	String nextId = "0";
 	String eq = "";
+	// A data stage may hold several cells (import → split) and a model
+	// stage several too (train → predict), so stage 0 must select the
+	// ROOT data cell (no incoming edge) — not merely the first
+	// data-sourced edge — and same-family chains advance within their
+	// stage like evaluation chains.
+	boolean rootAdded = false;
 	for (int i = 0; i < flowStruct.length; i++) {
 	    String sourceType = flowStruct[i];
 	    System.out.println("    sourceType  " + sourceType + " i ========================================" + i);
@@ -152,24 +160,39 @@ public class RMFlowValidator implements IRMFlowValidRuleSet  {
 		Object object = edgeList.get(k);
 		if (object instanceof RMGraphEdge) {
 		    RMGraphEdge edge = (RMGraphEdge) object;
-		    if ((i == 0 && sourceType.equals(edge.getSourceType()))
-			    || (nextId.equals(edge.getSourceId()) && sourceType.equals(edge.getSourceType()))) {
+		    boolean matched;
+		    if (i == 0 && !rootAdded) {
+			matched = sourceType.equals(edge.getSourceType())
+				&& isRootSource(edge.getSourceId(), edgeList);
+		    } else {
+			matched = nextId.equals(edge.getSourceId()) && sourceType.equals(edge.getSourceType());
+		    }
+		    if (matched) {
 			System.out.println("   ADD   ");
 			RMGraphCell cell = (RMGraphCell) componentMap.get(edge.getSourceId());
-			list.add(cell);
+			if (!list.contains(cell))
+			    list.add(cell);
+			rootAdded = true;
 			nextId = edge.getTargetId();
 			System.out.println("    NNNNNNNNNNNNNNNNNNNNNNNNNNNNnext ID  " + nextId);
 			if (sourceType.equals(REQComponent.TYPE_EQUATION))
 			    eq = cell.getKey();
 
-			if (edge.getSourceType().equals(REVComponent.TYPE_EVALUATION)
-				&& edge.getTargetType().equals(REVComponent.TYPE_EVALUATION)) {
+			if ((edge.getSourceType().equals(REVComponent.TYPE_EVALUATION)
+				&& edge.getTargetType().equals(REVComponent.TYPE_EVALUATION))
+				|| (edge.getSourceType().equals(RDataComponent.TYPE_DATA_MODEL)
+					&& edge.getTargetType().equals(RDataComponent.TYPE_DATA_MODEL))
+				|| (edge.getSourceType().equals(RModelComponent.TYPE_MODEL)
+					&& edge.getTargetType().equals(RModelComponent.TYPE_MODEL))) {
 			    k = -1;
 			} else {
 			    break;
 			}
-		    } else if (nextId.equals(edge.getTargetId()) && sourceType.equals(edge.getTargetType())
+		    } else if (nextId.equals(edge.getTargetId())
 			    && i == flowStruct.length - 1) {
+			// The chain terminus may be any family: a classification
+			// flow ends at an evaluation row, a classic flow ends at
+			// explanation; both enter via this branch.
 			System.out.println("   LAST   ");
 			RMGraphCell cell = (RMGraphCell) componentMap.get(edge.getTargetId());
 			if (eq.equals(REQComponent.TYPE_EQUATION_SEM)) {
@@ -180,12 +203,31 @@ public class RMFlowValidator implements IRMFlowValidRuleSet  {
 			    else if (cell.getKey().equals(REXComponent.TYPE_EXPLANATION_COM))
 				cell.setKey(REXComponent.TYPE_EXPLANATION_COM4SEM);
 			}
-			list.add(cell);
+			if (!list.contains(cell))
+			    list.add(cell);
 		    }
 		}
 	    }
 	}
 	RMAppContext.activeRMFlows.add(list);
+    }
+
+    /**
+     * True when no edge targets the given cell — the anchor of a chain.
+     * With multi-cell data stages, stage 0 must start here rather than at
+     * the first data-sourced edge in scan order.
+     */
+    private static boolean isRootSource(String sourceId, List edgeList) {
+	for (int k = 0; k < edgeList.size(); k++) {
+	    Object object = edgeList.get(k);
+	    if (object instanceof RMGraphEdge) {
+		RMGraphEdge edge = (RMGraphEdge) object;
+		if (sourceId.equals(edge.getTargetId())) {
+		    return false;
+		}
+	    }
+	}
+	return true;
     }
 
 }

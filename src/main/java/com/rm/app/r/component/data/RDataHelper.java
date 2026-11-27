@@ -125,7 +125,15 @@ public class RDataHelper {
 		} else if (RDataComponent.TYPE_DATA_MODEL_IMP.equals(dataCell.getKey())) {
 			dataCom = new RDataImportComponent(dataCell.getKey(), dataCell
 					.getDataMap());
-			
+
+		} else if (RDataComponent.TYPE_DATA_MODEL_SPLIT.equals(dataCell.getKey())) {
+			// the source frame is wired by RHelper at dispatch time (properties.getDataParaName())
+			dataCom = new RDataSplitComponent(dataCell.getKey(),
+					dataCell.getParaStringValue(RDataSplitComponent.ATTR_SPLIT_INPUT),
+					dataCell.getParaStringValue(RDataSplitComponent.ATTR_SPLIT_RATIO),
+					dataCell.getParaStringValue(RDataSplitComponent.ATTR_SPLIT_SEED),
+					dataCell.getParaStringValue(RDataSplitComponent.ATTR_SPLIT_TRAIN_NAME),
+					dataCell.getParaStringValue(RDataSplitComponent.ATTR_SPLIT_TEST_NAME));
 		}
 
 		return dataCom;

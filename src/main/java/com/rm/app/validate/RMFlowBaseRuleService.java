@@ -9,6 +9,7 @@ import org.jgraph.graph.Port;
 import com.rm.app.graph.RMGraphCell;
 import com.rm.app.graph.RMGraphEdge;
 import com.rm.app.r.component.data.RDataComponent;
+import com.rm.app.r.component.evaluation.REVComponent;
 import com.rm.app.r.component.explanation.REXComponent;
 
 public class RMFlowBaseRuleService implements IRMFlowRuleService, IRMFlowValidRuleSet {
@@ -66,20 +67,61 @@ public class RMFlowBaseRuleService implements IRMFlowRuleService, IRMFlowValidRu
 		if (RDataComponent.TYPE_DATA_MODEL.equals(cell.getClassifierKey())
 			|| REXComponent.TYPE_EXPLANATION.equals(cell.getClassifierKey())) {
 		    int count = 0;
+		    int in = 0;
+		    int out = 0;
 		    while (iterator.hasNext()) {
-			iterator.next();
+			Object o = iterator.next();
 			count++;
+			RMGraphEdge edge = (RMGraphEdge) o;
+			if (cell.getId().equals(edge.getSourceId()))
+			    out++;
+			if (cell.getId().equals(edge.getTargetId()))
+			    in++;
 		    }
 
-		    if (count == 1)
+		    if (RDataComponent.TYPE_DATA_MODEL.equals(cell.getClassifierKey())) {
+			// A data stage may hold several cells (import → split):
+			// the root cell carries one edge, a chained cell one
+			// incoming and one outgoing edge.
+			if (count == 1 || (count == 2 && in == 1 && out == 1))
+			    isValid = true;
+			else
+			    RMFlowValidationMessage.setErrorMessage(RMFlowValidationMessage.KEY
+				    + RMFlowValidationMessage.INVALID_COMPONENT,
+				    new Object[] { cell.getUserObject() },
+				    RMFlowValidationMessage.TYPE_INVALID_COMPONENT);
+		    } else {
+			if (count == 1)
+			    isValid = true;
+			else if (count < 1)
+			    RMFlowValidationMessage.setErrorMessage(RMFlowValidationMessage.KEY
+				    + RMFlowValidationMessage.INVALID_COMPONENT, new Object[] { cell.getUserObject() },
+				    RMFlowValidationMessage.TYPE_INVALID_COMPONENT);
+			else if (count > 1)
+			    RMFlowValidationMessage.setErrorMessage(RMFlowValidationMessage.KEY
+				    + RMFlowValidationMessage.INVALID_STARTEND, new Object[] { cell.getUserObject() },
+				    RMFlowValidationMessage.TYPE_INVALID_COMPONENT);
+		    }
+		} else if (REVComponent.TYPE_EVALUATION.equals(cell.getClassifierKey())) {
+		    // A flow may END at an evaluation row (the confusion matrix
+		    // closes a classification story), so evaluation requires an
+		    // input but no longer an outgoing edge. Evaluation →
+		    // explanation stays legal.
+		    int in = 0;
+		    int out = 0;
+		    while (iterator.hasNext()) {
+			Object o = iterator.next();
+			RMGraphEdge edge = (RMGraphEdge) o;
+			if (cell.getId().equals(edge.getSourceId()))
+			    out++;
+			if (cell.getId().equals(edge.getTargetId()))
+			    in++;
+		    }
+		    if (in >= 1)
 			isValid = true;
-		    else if (count < 1)
+		    else
 			RMFlowValidationMessage.setErrorMessage(RMFlowValidationMessage.KEY
-				+ RMFlowValidationMessage.INVALID_COMPONENT, new Object[] { cell.getUserObject() },
-				RMFlowValidationMessage.TYPE_INVALID_COMPONENT);
-		    else if (count > 1)
-			RMFlowValidationMessage.setErrorMessage(RMFlowValidationMessage.KEY
-				+ RMFlowValidationMessage.INVALID_STARTEND, new Object[] { cell.getUserObject() },
+				+ RMFlowValidationMessage.INVALID_COMPONENT, new Object[] { cell.getName() },
 				RMFlowValidationMessage.TYPE_INVALID_COMPONENT);
 		} else {
 		    int in = 0;

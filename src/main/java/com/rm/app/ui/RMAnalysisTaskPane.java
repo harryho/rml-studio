@@ -81,7 +81,9 @@ public class RMAnalysisTaskPane extends JTaskPane {
 	rmFlowTree.setCellRenderer(new RMFlowTreeCellRender());
 
 	JScrollPane jsTree = new JScrollPane(rmFlowTree);
-	jsTree.setPreferredSize(new Dimension(220, 110));
+	// The group lists the user's flows and the demo library, so it needs
+	// more rows and a wider dock than the model tree above it.
+	jsTree.setPreferredSize(new Dimension(300, 340));
 	// scrollpane.getViewport().add(companyFlowTree);
 	officeGroup.add(jsTree);
 

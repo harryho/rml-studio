@@ -55,6 +55,12 @@ public class RSTDExComponent extends RDefaultEXComponent {
 		StringBuffer output = new StringBuffer();
 		int[] cmds = getCmds(properties.getEqType());
 		RMLogger.debug("CMDS:" + cmds);
+		if (null == cmds) {
+			// The explanation statements are per equation type; this one
+			// has none, so say so instead of failing the run.
+			TextWindow.info.add("No standard explanation is defined for this equation type.");
+			return RComponent.SUCEESS;
+		}
 		for (int rcmd : cmds) {
 			RExStatement statement = getRExStatement(rcmd);
 			String strCmd = statement.getRCommand(properties);

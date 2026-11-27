@@ -43,6 +43,8 @@ public class RMAppContext extends RMAppConst {
 	public static String rmMyFlowPath = null;
 
 	public static String rmCompanyFlowPath = null;
+
+	public static String rmDemoFlowPath = null;
 	
 	public static String graphvizPath = null;
 
@@ -74,6 +76,8 @@ public class RMAppContext extends RMAppConst {
 
 		rmCompanyFlowPath = applicationPath + "/" + "rmflow" + "/"
 				+ "Company Flows" + "/";
+
+		rmDemoFlowPath = applicationPath + "/" + "demo" + "/" + "flows" + "/";
 		
 		graphvizPath=applicationPath + "/" + "gvz" + "/"+ "bin" + "/";
 
@@ -86,6 +90,24 @@ public class RMAppContext extends RMAppConst {
 		// not create parent directories, so a dev run without them logged
 		// nowhere (the image gets the directory from build-win.cmd).
 		a = new File(applicationPath + "/logs");
+		if (!a.exists()) {
+			a.mkdirs();
+		}
+
+		// The flow tree walks rmflow/ (a missing dir NPEs dir.list()) and
+		// Save/Open default into these stores, so a fresh checkout must
+		// self-heal them like cache/ above. rmflow/ holds only user-created
+		// flows; the demo library lives in demo/flows, ships with the repo,
+		// and is never created here.
+		a = new File(rmFlowPath);
+		if (!a.exists()) {
+			a.mkdirs();
+		}
+		a = new File(rmMyFlowPath);
+		if (!a.exists()) {
+			a.mkdirs();
+		}
+		a = new File(rmCompanyFlowPath);
 		if (!a.exists()) {
 			a.mkdirs();
 		}

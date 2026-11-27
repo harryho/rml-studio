@@ -163,6 +163,24 @@
 					<att id="ATTR_EVALUATION_LOG_FUNCTION" name="Logic Function" editable="" type="textfield" visible="true" value="&gt;0.60"
 						discription="" />
 				</component>
+				<component key="evaluation.accuracy">
+					<att id="ATTR_EVALUATION_LOG_FUNCTION" name="Logic Function" editable="" type="textfield" visible="true" value="&gt;0.90"
+						discription="" />
+					<att id="ATTR_EVAL_PRED" name="Prediction Vector" editable="" visible="true" type="textfield" value="pred_class"
+						discription="" />
+					<att id="ATTR_EVAL_REF_DATA" name="Reference Frame" editable="" visible="true" type="textfield" value="test"
+						discription="" />
+					<att id="ATTR_EVAL_REF_VAR" name="Reference Column" editable="" visible="true" type="textfield" value="Species"
+						discription="" />
+				</component>
+				<component key="evaluation.confusion">
+					<att id="ATTR_EVAL_PRED" name="Prediction Vector" editable="" visible="true" type="textfield" value="pred_class"
+						discription="" />
+					<att id="ATTR_EVAL_REF_DATA" name="Reference Frame" editable="" visible="true" type="textfield" value="test"
+						discription="" />
+					<att id="ATTR_EVAL_REF_VAR" name="Reference Column" editable="" visible="true" type="textfield" value="Species"
+						discription="" />
+				</component>
 				<component key="evaluation.pvalue">
 					<att id="ATTR_EVALUATION_LOG_FUNCTION" name="Logic Function" editable="" type="textfield" value="&gt;0.01"
 						visible="true" discription="" />
@@ -231,9 +249,45 @@
 
 			</group>
 		</components>
+		<components key="model">
+			<group>
+				<component key="model.nn">
+					<att id="ATTR_MODEL_FORMULA" name="Model Formula" editable="" visible="true" type="textfield" value="Species ~ ."
+						discription="" />
+					<att id="ATTR_MODEL_DATA" name="Train Frame" editable="" visible="true" type="textfield" value="train"
+						discription="" />
+					<att id="ATTR_MODEL_SIZE" name="Hidden Units (size)" editable="" visible="true" type="textfield" value="5"
+						discription="" />
+					<att id="ATTR_MODEL_MAXIT" name="Max Iterations (maxit)" editable="" visible="true" type="textfield" value="1000"
+						discription="" />
+					<att id="ATTR_MODEL_SEED" name="Random Seed" editable="" visible="true" type="textfield" value="42"
+						discription="" />
+					<att id="ATTR_MODEL_VAR" name="Model Variable" editable="" visible="true" type="textfield" value="nn_model"
+						discription="" />
+				</component>
+				<component key="model.predict">
+					<att id="ATTR_PREDICT_MODEL_VAR" name="Model Variable" editable="" visible="true" type="textfield" value="nn_model"
+						discription="" />
+					<att id="ATTR_PREDICT_NEWDATA" name="Test Frame" editable="" visible="true" type="textfield" value="test"
+						discription="" />
+					<att id="ATTR_PREDICT_OUTPUT" name="Prediction Vector" editable="" visible="true" type="textfield" value="pred_class"
+						discription="" />
+				</component>
+			</group>
+		</components>
 		<components key="explanation">
 			<group>
 				<component key="explanation.std">
+				</component>
+				<component key="explanation.model">
+					<att id="ATTR_EVAL_PRED" name="Prediction Vector" editable="" visible="true" type="textfield" value="pred_class"
+						discription="" />
+					<att id="ATTR_EVAL_REF_DATA" name="Reference Frame" editable="" visible="true" type="textfield" value="test"
+						discription="" />
+					<att id="ATTR_EVAL_REF_VAR" name="Reference Column" editable="" visible="true" type="textfield" value="Species"
+						discription="" />
+					<att id="ATTR_MODEL_VAR" name="Model Variable" editable="" visible="true" type="textfield" value="nn_model"
+						discription="" />
 				</component>
 				<component key="explanation.std4sem" init="N">
 				</component>
@@ -287,6 +341,13 @@
 				<att id="ATTR_DATA_MODEL_DATA_LOCATION" name="Location" editable="" visible="true" type="textfield" value="" />
 				<att id="ATTR_DATA_MODEL_DATA_NAME" name="Data name" editable="" visible="true" type="textfield" value="" />
 
+			</component>
+			<component key="dataModel.splitData">
+				<att id="ATTR_SPLIT_INPUT" name="Source Frame" editable="" visible="true" type="textfield" value="" />
+				<att id="ATTR_SPLIT_RATIO" name="Train Ratio" editable="" visible="true" type="textfield" value="0.7" />
+				<att id="ATTR_SPLIT_SEED" name="Random Seed" editable="" visible="true" type="textfield" value="42" />
+				<att id="ATTR_SPLIT_TRAIN_NAME" name="Train Frame" editable="" visible="true" type="textfield" value="train" />
+				<att id="ATTR_SPLIT_TEST_NAME" name="Test Frame" editable="" visible="true" type="textfield" value="test" />
 			</component>
 		</components>
 

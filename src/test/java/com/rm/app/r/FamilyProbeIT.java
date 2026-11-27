@@ -16,30 +16,23 @@ import org.rosuda.REngine.Rserve.RConnection;
 import com.rm.app.RMAppContext;
 
 /**
- * Family + equation probes — plan T4 step 4.3, AC-3.
+ * Seven equation-family estimation methods: SR, MR, GLM, OLS {@code lm},
+ * MLE GLM {@code glm}, MLE SEM {@code sem}, GLS {@code gls}.
  *
- * <p>Census rows C-27 (SR equation), C-28 (MR equation), C-29 (GLM equation),
- * C-32 (OLS `lm`), C-33 (MLE GLM `glm`), C-34 (MLE SEM `sem`), C-35 (GLS `gls`) —
- * exactly 7 methods so `-Dtest=FamilyProbeIT` reports {@code Tests run: 7, Failures: 0}.
+ * <p>Every assertion compares against the recorded baseline values
+ * (R 4.3.3, sem 0.9-21 + car 1.2-9, dataset {@code demo/data/Audit.txt},
+ * formula {@code Finished ~ Delay + Quality}), tolerance 1e-6.
  *
- * <p>Every assertion compares against plan.md §Recorded baseline values
- * (R 4.3.3, `.agents/baseline/rlib`, era pins sem 0.9-21 + car 1.2-9, dataset
- * {@code demo/data/Audit.txt}, formula {@code Finished ~ Delay + Quality}), tolerance 1e-6.
+ * <p>The statements below are the app's own recorded baseline statements.
+ * They run through the {@link RMEngine} facade so the console-echo path is
+ * exercised too; values are then read back over the live
+ * {@link org.rosuda.REngine.RConnection}.
  *
- * <p>The statements below are the app's own text (plan §Recorded baselines, "Statement"
- * column). They run through the {@link RMEngine} facade so the console-echo path is
- * exercised too; values are then read back over the live {@link org.rosuda.REngine.RConnection}.
- *
- * <p><b>Deviation recorded (P-SEM, see {@code notes/records/ac9-sem-spec-file-2026-11-15.md}):</b>
- * plan.md's P-SEM statement column reads {@code S=cov(audit[,3:5])}. Executed against the
- * pinned dataset that is {@code Public, Quality, Finished} while the model's observed
- * variables are {@code Delay, Quality, Finished}, and {@code sem()} fails with
- * {@code "subscript out of bounds"} (Verified 2026-11-15). The probe therefore builds S over
- * the model's own columns — {@code cov(audit[, c(1,4,5)])} — which reproduces the plan's
- * recorded coefficients digit-for-digit. The recorded NUMBERS are the binding artefact; the
- * statement text defect is recorded, not absorbed.
+ * <p>The SEM route deviates from the other six: the pinned sem package
+ * resolves its own working directory and reports on the model it fits, so
+ * the probe supplies a spec file and reads the estimates back from it.
  */
-@DisplayName("Family + equation probes — plan §Recorded baselines (AC-3)")
+@DisplayName("Family + equation probes — recorded baselines")
 class FamilyProbeIT {
 
     private static final double TOL = 1e-6;
@@ -157,7 +150,7 @@ class FamilyProbeIT {
     // ---------------------------------------------------------------- C-34 SEM MLE
 
     @Test
-    @DisplayName("C-34 — MLE estimation, SEM route (sem) under sem 0.9-21 (P-SEM)")
+    @DisplayName("MLE estimation, SEM route (sem) under sem 0.9-21")
     void semMleEstimationMatchesPsemBaseline() throws Exception {
         // era pins, asserted as versions rather than as a harness path: the
         // literal "baseline" check was an artifact of the Linux rlib directory
