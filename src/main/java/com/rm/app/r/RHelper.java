@@ -22,6 +22,7 @@ import com.rm.app.r.component.estimation.RESComponent;
 import com.rm.app.r.component.estimation.RGLSComponent;
 import com.rm.app.r.component.estimation.RMLEComponent;
 import com.rm.app.r.component.estimation.RMRComponent;
+import com.rm.app.r.component.model.RMLR3Component;
 import com.rm.app.r.component.model.RModelComponent;
 import com.rm.app.r.component.model.RNNComponent;
 import com.rm.app.r.component.model.RPredictComponent;
@@ -654,6 +655,19 @@ public class RHelper {
 				paraValue(cell, RPredictComponent.ATTR_PREDICT_OUTPUT));
 			pred.validation();
 			flow.addItem(pred);
+		    } else if (RModelComponent.TYPE_MODEL_MLR3.equals(cell.getKey())) {
+			RMLR3Component mlr3 = new RMLR3Component(cell.getKey(),
+				paraValue(cell, RMLR3Component.ATTR_MLR3_DATA),
+				paraValue(cell, RMLR3Component.ATTR_MLR3_TARGET),
+				paraValue(cell, RMLR3Component.ATTR_MLR3_TASK_ID),
+				paraValue(cell, RMLR3Component.ATTR_MLR3_LEARNER),
+				paraValue(cell, RMLR3Component.ATTR_MLR3_MEASURE),
+				paraValue(cell, RMLR3Component.ATTR_MLR3_PREDICTION),
+				paraValue(cell, RMLR3Component.ATTR_MLR3_PLOT_X),
+				paraValue(cell, RMLR3Component.ATTR_MLR3_PLOT_Y),
+				paraValue(cell, RMLR3Component.ATTR_MLR3_PLOT_RESOLUTION));
+			mlr3.validation();
+			flow.addItem(mlr3);
 		    }
 
 		} else if (REXComponent.TYPE_EXPLANATION.equals(cellType)) {
@@ -675,7 +689,7 @@ public class RHelper {
 		    } else if (REXComponent.TYPE_EXPLANATION_CUS4SEM.equals(cell.getKey())) {
 			RCusExComponent cus = new RCusExComponent(cell.getKey());
 			flow.addItem(cus);
-		    } else if (REXComponent.TYPE_EXPLANATION_MODEL.equals(cell.getKey())) {
+		    		    } else if (REXComponent.TYPE_EXPLANATION_MODEL.equals(cell.getKey())) {
 			RModelExComponent model = new RModelExComponent(cell.getKey(),
 				paraValue(cell, RAccuracyComponent.ATTR_EVAL_PRED),
 				paraValue(cell, RAccuracyComponent.ATTR_EVAL_REF_DATA),
