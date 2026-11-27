@@ -53,6 +53,12 @@ public class RComExComponent extends RDefaultEXComponent {
 	
 	public int handleCallBack(StringBuffer sb, RFlowProperties properties) {
 		int[] cmds = this.getCmds(properties.getEqType());
+		if (null == cmds) {
+			// The explanation statements are per equation type; a model
+			// family has none, so say so instead of failing the run.
+			TextWindow.info.add("No comprehensive explanation is defined for this model family.");
+			return RComponent.SUCEESS;
+		}
 		StringBuffer output = new StringBuffer();
 		for (int rcmd : cmds) {
 			RExStatement statement = getRExStatement(rcmd);

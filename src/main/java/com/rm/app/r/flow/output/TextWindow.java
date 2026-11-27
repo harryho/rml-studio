@@ -60,6 +60,12 @@ public class TextWindow extends JFrame {
 	}
 
 	public void display() {
+		if (info.isEmpty()) {
+			// A flow may end at an evaluation row and write nothing here;
+			// an empty display window would only confuse the user.
+			disposeWindow();
+			return;
+		}
 		for (int i = 0, k = info.size(); i < k; i++) {
 			appendInfo("> " + info.get(i));
 			// appendInfo("\n");
