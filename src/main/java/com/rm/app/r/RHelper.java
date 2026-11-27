@@ -681,6 +681,7 @@ public class RHelper {
 				paraValue(cell, RAccuracyComponent.ATTR_EVAL_REF_DATA),
 				paraValue(cell, RAccuracyComponent.ATTR_EVAL_REF_VAR),
 				paraValue(cell, RModelComponent.ATTR_MODEL_VAR));
+			model.validation();
 			flow.addItem(model);
 		    }
 

@@ -60,7 +60,20 @@ public class RepairFlowVisualsIT {
         main(new String[0]);
     }
 
+    /**
+     * This harness rewrites a tracked demo file, so it only runs when the
+     * caller asks for it explicitly:
+     * {@code -Drmls.flow.rewrite=true}.
+     */
+    private static void requireRewriteConsent() {
+        if (!"true".equalsIgnoreCase(System.getProperty("rmls.flow.rewrite"))) {
+            throw new IllegalStateException(
+                    "this harness rewrites " + FLOW + " - run it with -Drmls.flow.rewrite=true");
+        }
+    }
+
     public static void main(String[] args) throws Exception {
+        requireRewriteConsent();
         if (RMAppContext.applicationPath == null) {
             RMAppContext.applicationPath = System.getProperty("user.dir");
         }
