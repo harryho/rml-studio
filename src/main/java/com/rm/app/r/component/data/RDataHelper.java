@@ -126,6 +126,13 @@ public class RDataHelper {
 			dataCom = new RDataImportComponent(dataCell.getKey(), dataCell
 					.getDataMap());
 
+		} else if (RDataComponent.TYPE_DATA_MODEL_PREPARE.equals(dataCell.getKey())) {
+			// the prepared frame is wired by RHelper at dispatch time (properties.getDataParaName())
+			dataCom = new RDataPrepareComponent(dataCell.getKey(),
+					dataCell.getParaStringValue(RDataPrepareComponent.ATTR_PREPARE_INPUT),
+					dataCell.getParaStringValue(RDataPrepareComponent.ATTR_PREPARE_TARGET),
+					dataCell.getParaStringValue(RDataPrepareComponent.ATTR_PREPARE_OUTPUT),
+					dataCell.getParaStringValue(RDataPrepareComponent.ATTR_PREPARE_FEATURES));
 		} else if (RDataComponent.TYPE_DATA_MODEL_SPLIT.equals(dataCell.getKey())) {
 			// the source frame is wired by RHelper at dispatch time (properties.getDataParaName())
 			dataCom = new RDataSplitComponent(dataCell.getKey(),

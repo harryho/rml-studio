@@ -163,7 +163,17 @@
 					<att id="ATTR_EVALUATION_LOG_FUNCTION" name="Logic Function" editable="" type="textfield" visible="true" value="&gt;0.60"
 						discription="" />
 				</component>
-				<component key="evaluation.accuracy">
+				<component key="evaluation.xgbrmse">
+				<att id="ATTR_EVALUATION_LOG_FUNCTION" name="Logic Function" editable="" type="textfield" visible="true" value="&lt;1200"
+					discription="" />
+				<att id="ATTR_EVALUATION_XGB_PRED" name="Prediction Vector" editable="" visible="true" type="textfield" value="xgb_pred"
+					discription="" />
+				<att id="ATTR_EVALUATION_XGB_TEST" name="Test Frame" editable="" visible="true" type="textfield" value="xgb_test"
+					discription="" />
+				<att id="ATTR_EVALUATION_XGB_TARGET" name="Target Column" editable="" visible="true" type="textfield" value="Item_Outlet_Sales"
+					discription="" />
+			</component>
+			<component key="evaluation.accuracy">
 					<att id="ATTR_EVALUATION_LOG_FUNCTION" name="Logic Function" editable="" type="textfield" visible="true" value="&gt;0.90"
 						discription="" />
 					<att id="ATTR_EVAL_PRED" name="Prediction Vector" editable="" visible="true" type="textfield" value="pred_class"
@@ -265,7 +275,21 @@
 					<att id="ATTR_MODEL_VAR" name="Model Variable" editable="" visible="true" type="textfield" value="nn_model"
 						discription="" />
 				</component>
-				<component key="model.neuralnet">
+				<component key="model.xgb">
+				<att id="ATTR_XGB_PREPARED" name="Prepared Frame" editable="" visible="true" type="textfield" value="data_prepared"
+					discription="" />
+				<att id="ATTR_XGB_TARGET" name="Target Column" editable="" visible="true" type="textfield" value="Item_Outlet_Sales"
+					discription="" />
+				<att id="ATTR_XGB_FEATURES" name="Feature Vector" editable="" visible="true" type="textfield" value="xgb_features"
+					discription="" />
+				<att id="ATTR_XGB_SEED" name="Seed" editable="" visible="true" type="textfield" value="42"
+					discription="" />
+				<att id="ATTR_XGB_ETA" name="Learning Rate" editable="" visible="true" type="textfield" value="0.01"
+					discription="" />
+				<att id="ATTR_XGB_MAX_DEPTH" name="Max Depth" editable="" visible="true" type="textfield" value="6"
+					discription="" />
+			</component>
+			<component key="model.neuralnet">
 					<att id="ATTR_NN_FORMULA" name="Formula" editable="" visible="true" type="textfield" value="Species ~ ."
 						discription="" />
 					<att id="ATTR_NN_TRAIN" name="Train Frame" editable="" visible="true" type="textfield" value="train"
@@ -385,6 +409,16 @@
 				<att id="ATTR_DATA_MODEL_DATA_LOCATION" name="Location" editable="" visible="true" type="textfield" value="" />
 				<att id="ATTR_DATA_MODEL_DATA_NAME" name="Data name" editable="" visible="true" type="textfield" value="" />
 
+			</component>
+			<component key="dataModel.prepare">
+				<att id="ATTR_PREPARE_INPUT" name="Input Frame" editable="" visible="true" type="textfield" value=""
+					discription="" />
+				<att id="ATTR_PREPARE_TARGET" name="Target Column" editable="" visible="true" type="textfield" value="Item_Outlet_Sales"
+					discription="" />
+				<att id="ATTR_PREPARE_OUTPUT" name="Output Frame" editable="" visible="true" type="textfield" value="data_prepared"
+					discription="" />
+				<att id="ATTR_PREPARE_FEATURES" name="Feature Vector" editable="" visible="true" type="textfield" value="xgb_features"
+					discription="" />
 			</component>
 			<component key="dataModel.splitData">
 				<att id="ATTR_SPLIT_INPUT" name="Source Frame" editable="" visible="true" type="textfield" value="" />
