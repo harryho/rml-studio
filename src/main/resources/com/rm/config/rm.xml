@@ -265,6 +265,30 @@
 					<att id="ATTR_MODEL_VAR" name="Model Variable" editable="" visible="true" type="textfield" value="nn_model"
 						discription="" />
 				</component>
+				<component key="model.neuralnet">
+					<att id="ATTR_NN_FORMULA" name="Formula" editable="" visible="true" type="textfield" value="Species ~ ."
+						discription="" />
+					<att id="ATTR_NN_TRAIN" name="Train Frame" editable="" visible="true" type="textfield" value="train"
+						discription="" />
+					<att id="ATTR_NN_TEST" name="Test Frame" editable="" visible="true" type="textfield" value="test"
+						discription="" />
+					<att id="ATTR_NN_HIDDEN" name="Hidden Layers" editable="" visible="true" type="textfield" value="c(4, 2)"
+						discription="" />
+					<att id="ATTR_NN_THRESHOLD" name="Threshold" editable="" visible="true" type="textfield" value="0.01"
+						discription="" />
+					<att id="ATTR_NN_STEPMAX" name="Step Max" editable="" visible="true" type="textfield" value="1e+06"
+						discription="" />
+					<att id="ATTR_NN_SEED" name="Seed" editable="" visible="true" type="textfield" value="42"
+						discription="" />
+					<att id="ATTR_NN_MODEL_VAR" name="Model Variable" editable="" visible="true" type="textfield" value="nn_model"
+						discription="" />
+					<att id="ATTR_NN_PREDICTION" name="Prediction Output" editable="" visible="true" type="textfield" value="nn_pred"
+						discription="" />
+					<att id="ATTR_NN_REFERENCE" name="Reference Frame" editable="" visible="true" type="textfield" value="test"
+						discription="" />
+					<att id="ATTR_NN_REFERENCE_VAR" name="Reference Column" editable="" visible="true" type="textfield" value="Species"
+						discription="" />
+				</component>
 				<component key="model.mlr3">
 					<att id="ATTR_MLR3_DATA" name="Data Frame" editable="" visible="true" type="textfield" value="iris"
 						discription="" />

@@ -23,6 +23,7 @@ import com.rm.app.r.component.estimation.RGLSComponent;
 import com.rm.app.r.component.estimation.RMLEComponent;
 import com.rm.app.r.component.estimation.RMRComponent;
 import com.rm.app.r.component.model.RMLR3Component;
+import com.rm.app.r.component.model.RNeuralnetComponent;
 import com.rm.app.r.component.model.RModelComponent;
 import com.rm.app.r.component.model.RNNComponent;
 import com.rm.app.r.component.model.RPredictComponent;
@@ -655,6 +656,21 @@ public class RHelper {
 				paraValue(cell, RPredictComponent.ATTR_PREDICT_OUTPUT));
 			pred.validation();
 			flow.addItem(pred);
+		    } else if (RModelComponent.TYPE_MODEL_NEURALNET.equals(cell.getKey())) {
+			RNeuralnetComponent nn = new RNeuralnetComponent(cell.getKey(),
+				paraValue(cell, RNeuralnetComponent.ATTR_NN_FORMULA),
+				paraValue(cell, RNeuralnetComponent.ATTR_NN_TRAIN),
+				paraValue(cell, RNeuralnetComponent.ATTR_NN_TEST),
+				paraValue(cell, RNeuralnetComponent.ATTR_NN_HIDDEN),
+				paraValue(cell, RNeuralnetComponent.ATTR_NN_THRESHOLD),
+				paraValue(cell, RNeuralnetComponent.ATTR_NN_STEPMAX),
+				paraValue(cell, RNeuralnetComponent.ATTR_NN_SEED),
+				paraValue(cell, RNeuralnetComponent.ATTR_NN_MODEL_VAR),
+				paraValue(cell, RNeuralnetComponent.ATTR_NN_PREDICTION),
+				paraValue(cell, RNeuralnetComponent.ATTR_NN_REFERENCE),
+				paraValue(cell, RNeuralnetComponent.ATTR_NN_REFERENCE_VAR));
+			nn.validation();
+			flow.addItem(nn);
 		    } else if (RModelComponent.TYPE_MODEL_MLR3.equals(cell.getKey())) {
 			RMLR3Component mlr3 = new RMLR3Component(cell.getKey(),
 				paraValue(cell, RMLR3Component.ATTR_MLR3_DATA),
