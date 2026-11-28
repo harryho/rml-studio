@@ -163,7 +163,17 @@
 					<att id="ATTR_EVALUATION_LOG_FUNCTION" name="Logic Function" editable="" type="textfield" visible="true" value="&gt;0.60"
 						discription="" />
 				</component>
-				<component key="evaluation.xgbrmse">
+				<component key="evaluation.fcastacc">
+				<att id="ATTR_FCAST_SERIES" name="Price Series" editable="" visible="true" type="textfield" value="nflx_close"
+					discription="" />
+				<att id="ATTR_FCAST_RATIO" name="Train Ratio" editable="" visible="true" type="textfield" value="0.8"
+					discription="" />
+				<att id="ATTR_FCAST_HORIZON" name="Forecast Horizon" editable="" visible="true" type="textfield" value="7"
+					discription="" />
+				<att id="ATTR_EVALUATION_LOG_FUNCTION" name="Logic Function" editable="" type="textfield" visible="true" value="&lt;1"
+					discription="" />
+			</component>
+			<component key="evaluation.xgbrmse">
 				<att id="ATTR_EVALUATION_LOG_FUNCTION" name="Logic Function" editable="" type="textfield" visible="true" value="&lt;1200"
 					discription="" />
 				<att id="ATTR_EVALUATION_XGB_PRED" name="Prediction Vector" editable="" visible="true" type="textfield" value="xgb_pred"
@@ -275,7 +285,15 @@
 					<att id="ATTR_MODEL_VAR" name="Model Variable" editable="" visible="true" type="textfield" value="nn_model"
 						discription="" />
 				</component>
-				<component key="model.xgb">
+				<component key="model.arima">
+				<att id="ATTR_ARIMA_SERIES" name="Price Series" editable="" visible="true" type="textfield" value="nflx_close"
+					discription="" />
+				<att id="ATTR_ARIMA_RATIO" name="Train Ratio" editable="" visible="true" type="textfield" value="0.8"
+					discription="" />
+				<att id="ATTR_ARIMA_HORIZON" name="Forecast Horizon" editable="" visible="true" type="textfield" value="7"
+					discription="" />
+			</component>
+			<component key="model.xgb">
 				<att id="ATTR_XGB_PREPARED" name="Prepared Frame" editable="" visible="true" type="textfield" value="data_prepared"
 					discription="" />
 				<att id="ATTR_XGB_TARGET" name="Target Column" editable="" visible="true" type="textfield" value="Item_Outlet_Sales"
@@ -409,6 +427,16 @@
 				<att id="ATTR_DATA_MODEL_DATA_LOCATION" name="Location" editable="" visible="true" type="textfield" value="" />
 				<att id="ATTR_DATA_MODEL_DATA_NAME" name="Data name" editable="" visible="true" type="textfield" value="" />
 
+			</component>
+			<component key="dataModel.tsbuild">
+				<att id="ATTR_TSBUILD_INPUT" name="Input Frame" editable="" visible="true" type="textfield" value=""
+					discription="" />
+				<att id="ATTR_TSBUILD_DATE" name="Date Column" editable="" visible="true" type="textfield" value="Date"
+					discription="" />
+				<att id="ATTR_TSBUILD_PRICE" name="Price Column" editable="" visible="true" type="textfield" value="Close"
+					discription="" />
+				<att id="ATTR_TSBUILD_OUTPUT" name="Series Output" editable="" visible="true" type="textfield" value="nflx_close"
+					discription="" />
 			</component>
 			<component key="dataModel.prepare">
 				<att id="ATTR_PREPARE_INPUT" name="Input Frame" editable="" visible="true" type="textfield" value=""
