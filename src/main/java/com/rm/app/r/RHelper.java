@@ -12,6 +12,8 @@ import com.rm.app.graph.Attribute;
 import com.rm.app.graph.RMGraphCell;
 import com.rm.app.log.RMLogger;
 import com.rm.app.r.component.data.RDataComponent;
+import com.rm.app.r.component.data.RDataPrepareComponent;
+import com.rm.app.r.component.data.RTSBuildComponent;
 import com.rm.app.r.component.data.RDataHelper;
 import com.rm.app.r.component.data.RDataImportComponent;
 import com.rm.app.r.component.data.RDataSplitComponent;
@@ -22,11 +24,17 @@ import com.rm.app.r.component.estimation.RESComponent;
 import com.rm.app.r.component.estimation.RGLSComponent;
 import com.rm.app.r.component.estimation.RMLEComponent;
 import com.rm.app.r.component.estimation.RMRComponent;
+import com.rm.app.r.component.model.RMLR3Component;
+import com.rm.app.r.component.model.RXGBComponent;
+import com.rm.app.r.component.model.RARIMAComponent;
+import com.rm.app.r.component.model.RNeuralnetComponent;
 import com.rm.app.r.component.model.RModelComponent;
 import com.rm.app.r.component.model.RNNComponent;
 import com.rm.app.r.component.model.RPredictComponent;
 import com.rm.app.r.component.evaluation.RAutoCorrectComponent;
 import com.rm.app.r.component.evaluation.RAccuracyComponent;
+import com.rm.app.r.component.evaluation.RXGBRMSEComponent;
+import com.rm.app.r.component.evaluation.RForecastAccuracyComponent;
 import com.rm.app.r.component.evaluation.RConfusionComponent;
 import com.rm.app.r.component.evaluation.RCookComponent;
 import com.rm.app.r.component.evaluation.RDffitsComponent;
@@ -159,6 +167,20 @@ public class RHelper {
 		    List<String> def_independ_var = new ArrayList<String>();
 
 		    RDataComponent dataCom = RDataHelper.buildDataComponent(cell);
+		    if (dataCom instanceof RTSBuildComponent) {
+			RTSBuildComponent tsb = (RTSBuildComponent) dataCom;
+			String explicitInput = cell.getParaStringValue(RTSBuildComponent.ATTR_TSBUILD_INPUT);
+			if (explicitInput == null || "".equals(explicitInput.trim())) {
+			    tsb.setFormDataInput(properties.getDataParaName());
+			}
+		    }
+		    if (dataCom instanceof RDataPrepareComponent) {
+			RDataPrepareComponent prepare = (RDataPrepareComponent) dataCom;
+			String explicitInput = cell.getParaStringValue(RDataPrepareComponent.ATTR_PREPARE_INPUT);
+			if (explicitInput == null || "".equals(explicitInput.trim())) {
+			    prepare.setFormDataInput(properties.getDataParaName());
+			}
+		    }
 		    if (dataCom instanceof RDataSplitComponent) {
 			// the split consumes the upstream frame name — the cell's explicit input
 			// wins, else the name carried by the flow properties (the import chain)
@@ -626,6 +648,22 @@ public class RHelper {
 				value);
 			acc.validation();
 			flow.addItem(acc);
+		    }else if (RForecastAccuracyComponent.TYPE_EVALUATION_FCAST_ACC.equals(cell.getKey())) {
+			RForecastAccuracyComponent facc = new RForecastAccuracyComponent(cell.getKey(),
+				paraValue(cell, RForecastAccuracyComponent.ATTR_FCAST_SERIES),
+				paraValue(cell, RForecastAccuracyComponent.ATTR_FCAST_RATIO),
+				paraValue(cell, RForecastAccuracyComponent.ATTR_FCAST_HORIZON),
+				paraValue(cell, REVComponent.ATTR_EVALUATION_LOG_FUNCTION));
+			facc.validation();
+			flow.addItem(facc);
+		    }else if (RXGBRMSEComponent.TYPE_EVALUATION_XGB_RMSE.equals(cell.getKey())) {
+			RXGBRMSEComponent rmse = new RXGBRMSEComponent(cell.getKey(),
+				paraValue(cell, RXGBRMSEComponent.ATTR_EVALUATION_XGB_PRED),
+				paraValue(cell, RXGBRMSEComponent.ATTR_EVALUATION_XGB_TEST),
+				paraValue(cell, RXGBRMSEComponent.ATTR_EVALUATION_XGB_TARGET),
+				paraValue(cell, REVComponent.ATTR_EVALUATION_LOG_FUNCTION));
+			rmse.validation();
+			flow.addItem(rmse);
 		    }else if (RConfusionComponent.TYPE_EVALUATION_CONFUSION.equals(cell.getKey())) {
 			RConfusionComponent cm = new RConfusionComponent(cell.getKey(),
 				paraValue(cell, RConfusionComponent.ATTR_EVAL_PRED),
@@ -654,6 +692,51 @@ public class RHelper {
 				paraValue(cell, RPredictComponent.ATTR_PREDICT_OUTPUT));
 			pred.validation();
 			flow.addItem(pred);
+		    } else if (RModelComponent.TYPE_MODEL_NEURALNET.equals(cell.getKey())) {
+			RNeuralnetComponent nn = new RNeuralnetComponent(cell.getKey(),
+				paraValue(cell, RNeuralnetComponent.ATTR_NN_FORMULA),
+				paraValue(cell, RNeuralnetComponent.ATTR_NN_TRAIN),
+				paraValue(cell, RNeuralnetComponent.ATTR_NN_TEST),
+				paraValue(cell, RNeuralnetComponent.ATTR_NN_HIDDEN),
+				paraValue(cell, RNeuralnetComponent.ATTR_NN_THRESHOLD),
+				paraValue(cell, RNeuralnetComponent.ATTR_NN_STEPMAX),
+				paraValue(cell, RNeuralnetComponent.ATTR_NN_SEED),
+				paraValue(cell, RNeuralnetComponent.ATTR_NN_MODEL_VAR),
+				paraValue(cell, RNeuralnetComponent.ATTR_NN_PREDICTION),
+				paraValue(cell, RNeuralnetComponent.ATTR_NN_REFERENCE),
+				paraValue(cell, RNeuralnetComponent.ATTR_NN_REFERENCE_VAR));
+			nn.validation();
+			flow.addItem(nn);
+		    } else if (RModelComponent.TYPE_MODEL_XGB.equals(cell.getKey())) {
+			RXGBComponent xgb = new RXGBComponent(cell.getKey(),
+				paraValue(cell, RXGBComponent.ATTR_XGB_PREPARED),
+				paraValue(cell, RXGBComponent.ATTR_XGB_TARGET),
+				paraValue(cell, RXGBComponent.ATTR_XGB_FEATURES),
+				paraValue(cell, RXGBComponent.ATTR_XGB_SEED),
+				paraValue(cell, RXGBComponent.ATTR_XGB_ETA),
+				paraValue(cell, RXGBComponent.ATTR_XGB_MAX_DEPTH));
+			xgb.validation();
+			flow.addItem(xgb);
+		    } else if (RModelComponent.TYPE_MODEL_ARIMA.equals(cell.getKey())) {
+			RARIMAComponent arima = new RARIMAComponent(cell.getKey(),
+				paraValue(cell, RARIMAComponent.ATTR_ARIMA_SERIES),
+				paraValue(cell, RARIMAComponent.ATTR_ARIMA_RATIO),
+				paraValue(cell, RARIMAComponent.ATTR_ARIMA_HORIZON));
+			arima.validation();
+			flow.addItem(arima);
+		    } else if (RModelComponent.TYPE_MODEL_MLR3.equals(cell.getKey())) {
+			RMLR3Component mlr3 = new RMLR3Component(cell.getKey(),
+				paraValue(cell, RMLR3Component.ATTR_MLR3_DATA),
+				paraValue(cell, RMLR3Component.ATTR_MLR3_TARGET),
+				paraValue(cell, RMLR3Component.ATTR_MLR3_TASK_ID),
+				paraValue(cell, RMLR3Component.ATTR_MLR3_LEARNER),
+				paraValue(cell, RMLR3Component.ATTR_MLR3_MEASURE),
+				paraValue(cell, RMLR3Component.ATTR_MLR3_PREDICTION),
+				paraValue(cell, RMLR3Component.ATTR_MLR3_PLOT_X),
+				paraValue(cell, RMLR3Component.ATTR_MLR3_PLOT_Y),
+				paraValue(cell, RMLR3Component.ATTR_MLR3_PLOT_RESOLUTION));
+			mlr3.validation();
+			flow.addItem(mlr3);
 		    }
 
 		} else if (REXComponent.TYPE_EXPLANATION.equals(cellType)) {
@@ -675,7 +758,7 @@ public class RHelper {
 		    } else if (REXComponent.TYPE_EXPLANATION_CUS4SEM.equals(cell.getKey())) {
 			RCusExComponent cus = new RCusExComponent(cell.getKey());
 			flow.addItem(cus);
-		    } else if (REXComponent.TYPE_EXPLANATION_MODEL.equals(cell.getKey())) {
+		    		    } else if (REXComponent.TYPE_EXPLANATION_MODEL.equals(cell.getKey())) {
 			RModelExComponent model = new RModelExComponent(cell.getKey(),
 				paraValue(cell, RAccuracyComponent.ATTR_EVAL_PRED),
 				paraValue(cell, RAccuracyComponent.ATTR_EVAL_REF_DATA),
