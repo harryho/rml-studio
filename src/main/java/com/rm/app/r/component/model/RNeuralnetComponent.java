@@ -118,8 +118,8 @@ public class RNeuralnetComponent implements RModelComponent {
 	}
 
 	/**
-	 * One chain: encode, train, predict, decode, and draw the architecture.
-	 * The class vector is printed as a marker-delimited payload the callback
+	 * One chain: train, predict, decode, and draw the architecture. The
+	 * class vector is printed as a marker-delimited payload the callback
 	 * reads back.
 	 */
 	public String getRCommand(RFlowProperties properties) {

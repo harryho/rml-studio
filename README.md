@@ -2,7 +2,13 @@
 
 _RML Studio (RMLS) 1.0 — a Java Swing machine-learning and statistics workbench driving R, revived from the 2008 archive, rebuilt on JDK 25 LTS + R 4.x._
 
-![RML Studio 1.0 — the X4capital research flow running end-to-end](screenshots/rml-studio-ss-01.jpg)
+
+
+
+![RML Studio 1.0 — the research ML flow running end-to-end](screenshots/rml-studio-ss-02.jpg)
+
+
+![RML Studio 1.0 — the research ML flow running end-to-end](screenshots/rml-studio-ss-03.jpg)
 
 RML Studio is a desktop application for building visual research flows: import data,
 wire it through equation and estimation components (OLS, GLM, GLS, SEM), evaluate the

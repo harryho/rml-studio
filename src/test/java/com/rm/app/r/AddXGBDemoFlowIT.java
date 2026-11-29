@@ -167,7 +167,7 @@ public class AddXGBDemoFlowIT {
 				}
 			}
 		}
-		assertEquals(1, found, "the mlr3 cell must be in the saved flow");
+		assertEquals(1, found, "the xgb cell must be in the saved flow");
 		System.out.println("AddXGBDemoFlowIT ok: the xgboost demo flow is written");
 	}
 

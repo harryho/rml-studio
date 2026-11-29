@@ -13,8 +13,7 @@ import com.rm.app.r.flow.output.TextWindow;
  *
  * <p>The chronological cut is folded into the model: the split of a
  * one-dimensional series has no consumer other than this component, so a
- * separate split cell would add wiring without value (recorded in the
- * tranche note).
+ * separate split cell would add wiring without value.
  */
 public class RARIMAComponent implements RModelComponent {
 
@@ -63,7 +62,6 @@ public class RARIMAComponent implements RModelComponent {
 	public String getRCommand(RFlowProperties properties) {
 		StringBuilder c = new StringBuilder();
 		c.append("library(forecast)\n");
-		// chronological split: row order preserved, never shuffled
 		c.append("fcast_cut <- floor(").append(ratio).append(" * length(")
 				.append(series).append("))\n");
 		c.append("fcast_train <- ").append(series).append("[1:fcast_cut]; fcast_test <- ")
