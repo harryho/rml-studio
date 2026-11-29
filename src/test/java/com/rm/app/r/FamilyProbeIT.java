@@ -83,10 +83,10 @@ class FamilyProbeIT {
         assertEquals(expected, actual, TOL, what);
     }
 
-    // ---------------------------------------------------------------- C-27 SR
+    // ---------------------------------------------------------------- SR equation
 
     @Test
-    @DisplayName("C-27 — SR equation: single independent variable, Finished ~ Delay")
+    @DisplayName("SR equation: single independent variable, Finished ~ Delay")
     void srEquationSinglePredictor() throws Exception {
         assertEchoOk(run("sr <- lm(Finished ~ Delay, data=audit)"));
         assertEquals(2, nums("length(coef(sr))")[0], "SR model = intercept + 1 slope");
@@ -97,10 +97,10 @@ class FamilyProbeIT {
                 "SR r.squared must equal squared Pearson correlation");
     }
 
-    // ---------------------------------------------------------------- C-28 MR
+    // ---------------------------------------------------------------- MR equation
 
     @Test
-    @DisplayName("C-28 — MR equation: Finished ~ Delay + Quality coefficients (P-OLS)")
+    @DisplayName("MR equation: Finished ~ Delay + Quality coefficients")
     void mrEquationCoefficientsMatchPolsBaseline() throws Exception {
         assertEchoOk(run("ols <- lm(Finished ~ Delay + Quality, data=audit)"));
         double[] coef = nums("coef(ols)");
@@ -110,10 +110,10 @@ class FamilyProbeIT {
         assertNear(-0.02982267, coef[2], "Quality slope");
     }
 
-    // ---------------------------------------------------------------- C-29 GLM eq
+    // ---------------------------------------------------------------- GLM equation
 
     @Test
-    @DisplayName("C-29 — GLM equation: family=gaussian feeds the MLE route")
+    @DisplayName("GLM equation: family=gaussian feeds the MLE route")
     void glmEquationWithFamilySelection() throws Exception {
         String echo = run("glmfit <- glm(Finished ~ Delay + Quality, family=gaussian, data=audit)");
         assertEchoOk(echo);
@@ -122,36 +122,36 @@ class FamilyProbeIT {
                 "family selection must reach the fitted model");
     }
 
-    // ---------------------------------------------------------------- C-32 OLS
+    // ---------------------------------------------------------------- OLS estimation
 
     @Test
-    @DisplayName("C-32 — OLS estimation (lm): r.squared / sigma / AIC / deviance (P-OLS)")
+    @DisplayName("OLS estimation (lm): r.squared / sigma / AIC / deviance")
     void olsEstimationMatchesPolsBaseline() throws Exception {
         assertEchoOk(run("ols <- lm(Finished ~ Delay + Quality, data=audit)"));
-        assertNear(0.1014474631, nums("summary(ols)$r.squared")[0], "P-OLS r.squared");
-        assertNear(0.9216154292, nums("summary(ols)$sigma")[0], "P-OLS sigma");
-        assertNear(111.86644121, nums("AIC(ols)")[0], "P-OLS AIC");
-        assertNear(31.42687498, nums("deviance(ols)")[0], "P-OLS deviance");
+        assertNear(0.1014474631, nums("summary(ols)$r.squared")[0], "OLS r.squared");
+        assertNear(0.9216154292, nums("summary(ols)$sigma")[0], "OLS sigma");
+        assertNear(111.86644121, nums("AIC(ols)")[0], "OLS AIC");
+        assertNear(31.42687498, nums("deviance(ols)")[0], "OLS deviance");
     }
 
-    // ---------------------------------------------------------------- C-33 GLM MLE
+    // ---------------------------------------------------------------- GLM MLE estimation
 
     @Test
-    @DisplayName("C-33 — MLE estimation, GLM route (glm): AIC + null-tolerant r.squared (P-GLM)")
+    @DisplayName("MLE estimation, GLM route (glm): AIC + null-tolerant r.squared")
     void glmMleEstimationMatchesPglmBaseline() throws Exception {
         assertEchoOk(run("glmfit <- glm(Finished ~ Delay + Quality, family=gaussian, data=audit)"));
-        assertNear(111.8664412, nums("AIC(glmfit)")[0], "P-GLM AIC");
+        assertNear(111.8664412, nums("AIC(glmfit)")[0], "GLM AIC");
         REXP rsq = RMEngine.R.eval("summary(glmfit)[[\"r.squared\"]]");
         assertTrue(rsq instanceof REXPNull,
-                "P-GLM summary()[[r.squared]] must be NULL (app null-tolerant), got "
+                "GLM summary()[[r.squared]] must be NULL (app null-tolerant), got "
                         + rsq.getClass().getSimpleName());
     }
 
-    // ---------------------------------------------------------------- C-34 SEM MLE
+    // ---------------------------------------------------------------- SEM MLE estimation
 
     @Test
     @DisplayName("MLE estimation, SEM route (sem) under sem 0.9-21")
-    void semMleEstimationMatchesPsemBaseline() throws Exception {
+    void semMleEstimationMatchesBaseline() throws Exception {
         // era pins, asserted as versions rather than as a harness path: the
         // literal "baseline" check was an artifact of the Linux rlib directory
         // name; "the packages resolve" was weaker than the claim it printed.
@@ -183,30 +183,30 @@ class FamilyProbeIT {
         String echo = run("mod<-specify.model(file='" + specPath + "')");
         assertFalse(echo.contains("Error") || echo.contains("eval failed"),
                 "specify.model statement failed — DIAG [" + diag + "] — echo [" + echo + "]");
-        // S over the MODEL's observed columns — plan P-SEM statement cell (lead-synced 2026-11-15)
+        // S over the MODEL's observed columns — the statement reads the model's coefficient vector
         assertEchoOk(run("semfit<-sem(mod, S=cov(audit[,c(\"Delay\",\"Quality\",\"Finished\")]), N=40, fixed.x=c(\"Delay\",\"Quality\"))"));
         assertEquals(1, RMEngine.R.eval("as.integer(exists('semfit'))").asInteger(),
                 "semfit must be assigned in the R global env");
         double[] coef = nums("coef(semfit)");
-        assertEquals(3, coef.length, "P-SEM coefficient count");
-        assertNear(-0.02353789, coef[0], "P-SEM beta1");
-        assertNear(-0.02982267, coef[1], "P-SEM beta2");
-        assertNear(0.80581731, coef[2], "P-SEM sigma");
+        assertEquals(3, coef.length, "SEM coefficient count");
+        assertNear(-0.02353789, coef[0], "SEM beta1");
+        assertNear(-0.02982267, coef[1], "SEM beta2");
+        assertNear(0.80581731, coef[2], "SEM sigma");
     }
 
-    // ---------------------------------------------------------------- C-35 GLS
+    // ---------------------------------------------------------------- GLS estimation
 
     @Test
-    @DisplayName("C-35 — GLS estimation (gls, nlme): coefficients + sigma (P-GLS)")
+    @DisplayName("GLS estimation (gls, nlme): coefficients + sigma")
     void glsEstimationMatchesPglsBaseline() throws Exception {
         assertEchoOk(run("load('nlme')"));
         assertEchoOk(run("glsfit <- gls(Finished ~ Delay + Quality, data=audit)"));
         double[] coef = nums("coef(glsfit)");
         assertEquals(3, coef.length, "GLS coefficient count");
-        assertNear(3.97330094, coef[0], "P-GLS intercept");
-        assertNear(-0.02353789, coef[1], "P-GLS Delay slope");
-        assertNear(-0.02982267, coef[2], "P-GLS Quality slope");
+        assertNear(3.97330094, coef[0], "GLS intercept");
+        assertNear(-0.02353789, coef[1], "GLS Delay slope");
+        assertNear(-0.02982267, coef[2], "GLS Quality slope");
         assertNear(0.9216154292, nums("glsfit$sigma")[0],
-                "P-GLS sigma equals OLS sigma (spherical errors)");
+                "GLS sigma equals OLS sigma (spherical errors)");
     }
 }
