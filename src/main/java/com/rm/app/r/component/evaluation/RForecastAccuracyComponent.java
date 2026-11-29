@@ -60,14 +60,15 @@ public class RForecastAccuracyComponent implements REVComponent {
 		return true;
 	}
 
-	/** Re-measures the held-out RMSE from the same series and split. */
+	/**
+	 * Re-measures the held-out RMSE of the model's own forecast (the
+	 * forecast variable belongs to the ARIMA component, whose series, split
+	 * ratio and horizon this row mirrors).
+	 */
 	public String getRCommand(RFlowProperties properties) {
 		StringBuilder c = new StringBuilder();
 		c.append("fcast_cut2 <- floor(").append(ratio).append(" * length(")
 				.append(series).append("))\n");
-		c.append("fcast_train2 <- ").append(series).append("[1:fcast_cut2]\n");
-		c.append("fcast_fit2 <- auto.arima(fcast_train2, seasonal = TRUE, stepwise = TRUE, biasadj = TRUE)\n");
-		c.append("fcast_fc2 <- forecast(fcast_fit2, h = ").append(horizon).append(")\n");
 		c.append("fcast_rmse <- sqrt(mean((as.numeric(nflx_fc$mean) - coredata(")
 				.append(series).append(")[(fcast_cut2 + 1):(").append("fcast_cut2 + ")
 				.append(horizon).append(")])^2))\n");
