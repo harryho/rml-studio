@@ -107,8 +107,8 @@ public class AddKerasDemoFlowIT {
 
 		RMGraphCell kacc = cell(factory, "ka1", REVComponent.TYPE_EVALUATION,
 				RKerasEvaluateComponent.TYPE_EVALUATION_KERAS_ACC, 640, 140);
-		kacc.getDataMap().put(REVComponent.ATTR_EVALUATION_LOG_FUNCTION,
-				attr(REVComponent.ATTR_EVALUATION_LOG_FUNCTION, ">0.9"));
+		kacc.getDataMap().put(RKerasEvaluateComponent.ATTR_EVALUATION_KERAS_ACC_EXPRESS,
+				attr(RKerasEvaluateComponent.ATTR_EVALUATION_KERAS_ACC_EXPRESS, ">0.9"));
 
 		List<RMGraphCell> cells = new ArrayList<RMGraphCell>();
 		cells.add(data);

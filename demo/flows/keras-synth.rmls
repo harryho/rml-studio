@@ -607,10 +607,10 @@
      </void>
      <void property="dataMap">
       <void method="put">
-       <string>ATTR_EVALUATION_LOG_FUNCTION</string>
+       <string>ATTR_EVALUATION_KERAS_ACC_EXPRESS</string>
        <object class="com.rm.app.graph.Attribute">
         <void property="name">
-         <string>ATTR_EVALUATION_LOG_FUNCTION</string>
+         <string>ATTR_EVALUATION_KERAS_ACC_EXPRESS</string>
         </void>
         <void property="value">
          <string>&gt;0.9</string>
