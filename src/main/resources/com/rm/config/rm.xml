@@ -163,7 +163,11 @@
 					<att id="ATTR_EVALUATION_LOG_FUNCTION" name="Logic Function" editable="" type="textfield" visible="true" value="&gt;0.60"
 						discription="" />
 				</component>
-				<component key="evaluation.fcastacc">
+				<component key="evaluation.kerasacc">
+				<att id="ATTR_EVALUATION_KERAS_ACC_EXPRESS" name="Logic Function" editable="" type="textfield" visible="true" value="&gt;0.9"
+					discription="" />
+			</component>
+			<component key="evaluation.fcastacc">
 				<att id="ATTR_FCAST_SERIES" name="Price Series" editable="" visible="true" type="textfield" value="nflx_close"
 					discription="" />
 				<att id="ATTR_FCAST_RATIO" name="Train Ratio" editable="" visible="true" type="textfield" value="0.8"
@@ -285,7 +289,17 @@
 					<att id="ATTR_MODEL_VAR" name="Model Variable" editable="" visible="true" type="textfield" value="nn_model"
 						discription="" />
 				</component>
-				<component key="model.arima">
+				<component key="model.keras">
+				<att id="ATTR_KM_HIDDEN" name="Hidden Units" editable="" visible="true" type="textfield" value="64,32"
+					discription="" />
+				<att id="ATTR_KM_LEARNING_RATE" name="Learning Rate" editable="" visible="true" type="textfield" value="0.001"
+					discription="" />
+				<att id="ATTR_KM_EPOCHS" name="Epochs" editable="" visible="true" type="textfield" value="50"
+					discription="" />
+				<att id="ATTR_KM_BATCH_SIZE" name="Batch Size" editable="" visible="true" type="textfield" value="32"
+					discription="" />
+			</component>
+			<component key="model.arima">
 				<att id="ATTR_ARIMA_SERIES" name="Price Series" editable="" visible="true" type="textfield" value="nflx_close"
 					discription="" />
 				<att id="ATTR_ARIMA_RATIO" name="Train Ratio" editable="" visible="true" type="textfield" value="0.8"
@@ -427,6 +441,16 @@
 				<att id="ATTR_DATA_MODEL_DATA_LOCATION" name="Location" editable="" visible="true" type="textfield" value="" />
 				<att id="ATTR_DATA_MODEL_DATA_NAME" name="Data name" editable="" visible="true" type="textfield" value="" />
 
+			</component>
+			<component key="dataModel.kerassplit">
+				<att id="ATTR_KS_INPUT" name="Input Frame" editable="" visible="true" type="textfield" value=""
+					discription="" />
+				<att id="ATTR_KS_TARGET" name="Target Column" editable="" visible="true" type="textfield" value="label"
+					discription="" />
+				<att id="ATTR_KS_RATIO" name="Train Ratio" editable="" visible="true" type="textfield" value="0.7"
+					discription="" />
+				<att id="ATTR_KS_SEED" name="Seed" editable="" visible="true" type="textfield" value="42"
+					discription="" />
 			</component>
 			<component key="dataModel.tsbuild">
 				<att id="ATTR_TSBUILD_INPUT" name="Input Frame" editable="" visible="true" type="textfield" value=""

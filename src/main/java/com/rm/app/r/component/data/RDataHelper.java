@@ -126,6 +126,13 @@ public class RDataHelper {
 			dataCom = new RDataImportComponent(dataCell.getKey(), dataCell
 					.getDataMap());
 
+		} else if (RDataComponent.TYPE_DATA_MODEL_KERASSPLIT.equals(dataCell.getKey())) {
+			dataCom = new RKerasSplitComponent(dataCell.getKey(),
+					dataCell.getParaStringValue(RKerasSplitComponent.ATTR_KS_INPUT),
+					dataCell.getParaStringValue(RKerasSplitComponent.ATTR_KS_TARGET),
+					dataCell.getParaStringValue(RKerasSplitComponent.ATTR_KS_RATIO),
+					dataCell.getParaStringValue(RKerasSplitComponent.ATTR_KS_SEED),
+					dataCell.getParaStringValue(RKerasSplitComponent.ATTR_KS_PYTHON));
 		} else if (RDataComponent.TYPE_DATA_MODEL_TSBUILD.equals(dataCell.getKey())) {
 			// the input frame is wired by RHelper at dispatch time (properties.getDataParaName())
 			dataCom = new RTSBuildComponent(dataCell.getKey(),

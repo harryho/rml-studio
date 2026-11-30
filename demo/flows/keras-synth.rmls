@@ -1,0 +1,655 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<java version="25.0.1" class="java.beans.XMLDecoder">
+ <object class="org.jgraph.graph.GraphLayoutCache" id="GraphLayoutCache0">
+  <void property="factory">
+   <object class="com.rm.app.graph.RMCellViewFactory"/>
+  </void>
+  <void property="model">
+   <object class="com.rm.app.graph.RMModel"/>
+  </void>
+  <void id="HashSet0" property="visibleSet">
+   <void method="add">
+    <object class="com.rm.app.graph.RMGraphEdge" id="RMGraphEdge0">
+     <void property="source">
+      <object class="org.jgraph.graph.DefaultPort" id="DefaultPort0">
+       <void id="HashSet1" property="edges">
+        <void method="add">
+         <object idref="RMGraphEdge0"/>
+        </void>
+        <void method="add">
+         <object class="com.rm.app.graph.RMGraphEdge" id="RMGraphEdge1">
+          <void property="source">
+           <object class="org.jgraph.graph.DefaultPort" id="DefaultPort1">
+            <void id="HashSet2" property="edges">
+             <void method="add">
+              <object class="com.rm.app.graph.RMGraphEdge" id="RMGraphEdge2">
+               <void property="source">
+                <object class="org.jgraph.graph.DefaultPort" id="DefaultPort2">
+                 <void id="HashSet3" property="edges">
+                  <void method="add">
+                   <object idref="RMGraphEdge2"/>
+                  </void>
+                 </void>
+                 <void property="edges">
+                  <object idref="HashSet3"/>
+                 </void>
+                </object>
+               </void>
+               <void property="sourceId">
+                <string>d1</string>
+               </void>
+               <void property="sourceType">
+                <string>dataModel</string>
+               </void>
+               <void property="target">
+                <object idref="DefaultPort1"/>
+               </void>
+               <void property="targetId">
+                <string>ks1</string>
+               </void>
+               <void property="targetType">
+                <string>dataModel</string>
+               </void>
+              </object>
+             </void>
+             <void method="add">
+              <object idref="RMGraphEdge1"/>
+             </void>
+            </void>
+            <void property="edges">
+             <object idref="HashSet2"/>
+            </void>
+           </object>
+          </void>
+          <void property="sourceId">
+           <string>ks1</string>
+          </void>
+          <void property="sourceType">
+           <string>dataModel</string>
+          </void>
+          <void property="target">
+           <object idref="DefaultPort0"/>
+          </void>
+          <void property="targetId">
+           <string>km1</string>
+          </void>
+          <void property="targetType">
+           <string>model</string>
+          </void>
+         </object>
+        </void>
+       </void>
+       <void property="edges">
+        <object idref="HashSet1"/>
+       </void>
+      </object>
+     </void>
+     <void property="sourceId">
+      <string>km1</string>
+     </void>
+     <void property="sourceType">
+      <string>model</string>
+     </void>
+     <void property="target">
+      <object class="org.jgraph.graph.DefaultPort" id="DefaultPort3">
+       <void id="HashSet4" property="edges">
+        <void method="add">
+         <object idref="RMGraphEdge0"/>
+        </void>
+       </void>
+       <void property="edges">
+        <object idref="HashSet4"/>
+       </void>
+      </object>
+     </void>
+     <void property="targetId">
+      <string>ka1</string>
+     </void>
+     <void property="targetType">
+      <string>evaluation</string>
+     </void>
+    </object>
+   </void>
+   <void method="add">
+    <object idref="DefaultPort1"/>
+   </void>
+   <void method="add">
+    <object idref="RMGraphEdge2"/>
+   </void>
+   <void method="add">
+    <object class="com.rm.app.graph.RMGraphCell" id="RMGraphCell0">
+     <void method="add">
+      <object idref="DefaultPort2"/>
+     </void>
+     <void property="attributes">
+      <void method="put">
+       <string>opaque</string>
+       <boolean>true</boolean>
+      </void>
+      <void method="put">
+       <string>icon</string>
+       <object class="javax.swing.ImageIcon">
+        <string>file:/C:/Users/harry/ws/ghb/ml/rml-studio/target/classes/com/rm/images/datamodel.jpg</string>
+       </object>
+      </void>
+      <void method="put">
+       <string>gradientColor</string>
+       <object class="java.awt.Color" id="Color0">
+        <int>255</int>
+        <int>255</int>
+        <int>255</int>
+        <int>255</int>
+       </object>
+      </void>
+      <void method="put">
+       <string>backgroundColor</string>
+       <object idref="Color0"/>
+      </void>
+      <void method="put">
+       <string>bounds</string>
+       <object class="org.jgraph.graph.AttributeMap$SerializableRectangle2D" id="AttributeMap$SerializableRectangle2D0">
+        <void class="java.awt.geom.Rectangle2D$Double" method="getField">
+         <string>x</string>
+         <void method="set">
+          <object idref="AttributeMap$SerializableRectangle2D0"/>
+          <double>40.0</double>
+         </void>
+        </void>
+        <void class="java.awt.geom.Rectangle2D$Double" method="getField">
+         <string>y</string>
+         <void method="set">
+          <object idref="AttributeMap$SerializableRectangle2D0"/>
+          <double>140.0</double>
+         </void>
+        </void>
+        <void class="java.awt.geom.Rectangle2D$Double" method="getField">
+         <string>width</string>
+         <void method="set">
+          <object idref="AttributeMap$SerializableRectangle2D0"/>
+          <double>85.0</double>
+         </void>
+        </void>
+        <void class="java.awt.geom.Rectangle2D$Double" method="getField">
+         <string>height</string>
+         <void method="set">
+          <object idref="AttributeMap$SerializableRectangle2D0"/>
+          <double>70.0</double>
+         </void>
+        </void>
+       </object>
+      </void>
+      <void method="put">
+       <string>bordercolor</string>
+       <object idref="Color0"/>
+      </void>
+     </void>
+     <void property="classifierKey">
+      <string>dataModel</string>
+     </void>
+     <void property="dataMap">
+      <void method="put">
+       <string>ATTR_DATA_MODEL_SEPERATION</string>
+       <object class="com.rm.app.graph.Attribute">
+        <void property="name">
+         <string>ATTR_DATA_MODEL_SEPERATION</string>
+        </void>
+        <void property="value">
+         <string>,</string>
+        </void>
+       </object>
+      </void>
+      <void method="put">
+       <string>ATTR_DATA_MODEL_LOCATION</string>
+       <object class="com.rm.app.graph.Attribute">
+        <void property="name">
+         <string>ATTR_DATA_MODEL_LOCATION</string>
+        </void>
+        <void property="value">
+         <string>demo/data/synth4.csv</string>
+        </void>
+       </object>
+      </void>
+      <void method="put">
+       <string>ATTR_DATA_MODEL_DATA_NAME</string>
+       <object class="com.rm.app.graph.Attribute">
+        <void property="name">
+         <string>ATTR_DATA_MODEL_DATA_NAME</string>
+        </void>
+        <void property="value">
+         <string>synth</string>
+        </void>
+       </object>
+      </void>
+      <void method="put">
+       <string>ATTR_DATA_MODEL_TYPE</string>
+       <object class="com.rm.app.graph.Attribute">
+        <void property="name">
+         <string>ATTR_DATA_MODEL_TYPE</string>
+        </void>
+        <void property="value">
+         <string>Raw data</string>
+        </void>
+       </object>
+      </void>
+     </void>
+     <void property="id">
+      <string>d1</string>
+     </void>
+     <void property="key">
+      <string>dataModel.importData</string>
+     </void>
+     <void property="name">
+      <string>Importing Data</string>
+     </void>
+     <void property="posX">
+      <double>40.0</double>
+     </void>
+     <void property="posY">
+      <double>140.0</double>
+     </void>
+     <void property="userObject">
+      <string>Importing Data</string>
+     </void>
+     <void property="viewLabel">
+      <string>Importing Data</string>
+     </void>
+    </object>
+   </void>
+   <void method="add">
+    <object class="com.rm.app.graph.RMGraphCell" id="RMGraphCell1">
+     <void method="add">
+      <object idref="DefaultPort1"/>
+     </void>
+     <void property="attributes">
+      <void method="put">
+       <string>opaque</string>
+       <boolean>true</boolean>
+      </void>
+      <void method="put">
+       <string>icon</string>
+       <object class="javax.swing.ImageIcon">
+        <string>file:/C:/Users/harry/ws/ghb/ml/rml-studio/target/classes/com/rm/images/datamodel.jpg</string>
+       </object>
+      </void>
+      <void method="put">
+       <string>gradientColor</string>
+       <object idref="Color0"/>
+      </void>
+      <void method="put">
+       <string>backgroundColor</string>
+       <object idref="Color0"/>
+      </void>
+      <void method="put">
+       <string>bounds</string>
+       <object class="org.jgraph.graph.AttributeMap$SerializableRectangle2D" id="AttributeMap$SerializableRectangle2D1">
+        <void class="java.awt.geom.Rectangle2D$Double" method="getField">
+         <string>x</string>
+         <void method="set">
+          <object idref="AttributeMap$SerializableRectangle2D1"/>
+          <double>240.0</double>
+         </void>
+        </void>
+        <void class="java.awt.geom.Rectangle2D$Double" method="getField">
+         <string>y</string>
+         <void method="set">
+          <object idref="AttributeMap$SerializableRectangle2D1"/>
+          <double>140.0</double>
+         </void>
+        </void>
+        <void class="java.awt.geom.Rectangle2D$Double" method="getField">
+         <string>width</string>
+         <void method="set">
+          <object idref="AttributeMap$SerializableRectangle2D1"/>
+          <double>117.0</double>
+         </void>
+        </void>
+        <void class="java.awt.geom.Rectangle2D$Double" method="getField">
+         <string>height</string>
+         <void method="set">
+          <object idref="AttributeMap$SerializableRectangle2D1"/>
+          <double>70.0</double>
+         </void>
+        </void>
+       </object>
+      </void>
+      <void method="put">
+       <string>bordercolor</string>
+       <object idref="Color0"/>
+      </void>
+     </void>
+     <void property="classifierKey">
+      <string>dataModel</string>
+     </void>
+     <void property="dataMap">
+      <void method="put">
+       <string>ATTR_KS_TARGET</string>
+       <object class="com.rm.app.graph.Attribute">
+        <void property="name">
+         <string>ATTR_KS_TARGET</string>
+        </void>
+        <void property="value">
+         <string>label</string>
+        </void>
+       </object>
+      </void>
+      <void method="put">
+       <string>ATTR_KS_RATIO</string>
+       <object class="com.rm.app.graph.Attribute">
+        <void property="name">
+         <string>ATTR_KS_RATIO</string>
+        </void>
+        <void property="value">
+         <string>0.7</string>
+        </void>
+       </object>
+      </void>
+      <void method="put">
+       <string>ATTR_KS_INPUT</string>
+       <object class="com.rm.app.graph.Attribute">
+        <void property="name">
+         <string>ATTR_KS_INPUT</string>
+        </void>
+        <void property="value">
+         <string>synth</string>
+        </void>
+       </object>
+      </void>
+      <void method="put">
+       <string>ATTR_KS_SEED</string>
+       <object class="com.rm.app.graph.Attribute">
+        <void property="name">
+         <string>ATTR_KS_SEED</string>
+        </void>
+        <void property="value">
+         <string>42</string>
+        </void>
+       </object>
+      </void>
+      <void method="put">
+       <string>ATTR_KS_PYTHON</string>
+       <object class="com.rm.app.graph.Attribute">
+        <void property="name">
+         <string>ATTR_KS_PYTHON</string>
+        </void>
+        <void property="value">
+         <string>C:/Users/harry/scoop/persist/tfenv/Scripts/python.exe</string>
+        </void>
+       </object>
+      </void>
+     </void>
+     <void property="id">
+      <string>ks1</string>
+     </void>
+     <void property="key">
+      <string>dataModel.kerassplit</string>
+     </void>
+     <void property="name">
+      <string>Scaling and Splitting</string>
+     </void>
+     <void property="posX">
+      <double>240.0</double>
+     </void>
+     <void property="posY">
+      <double>140.0</double>
+     </void>
+     <void property="userObject">
+      <string>Scaling and Splitting</string>
+     </void>
+     <void property="viewLabel">
+      <string>Scaling and Splitting</string>
+     </void>
+    </object>
+   </void>
+   <void method="add">
+    <object class="com.rm.app.graph.RMGraphCell" id="RMGraphCell2">
+     <void method="add">
+      <object idref="DefaultPort0"/>
+     </void>
+     <void property="attributes">
+      <void method="put">
+       <string>opaque</string>
+       <boolean>true</boolean>
+      </void>
+      <void method="put">
+       <string>icon</string>
+       <object class="javax.swing.ImageIcon">
+        <string>file:/C:/Users/harry/ws/ghb/ml/rml-studio/target/classes/com/rm/images/estimation.jpg</string>
+       </object>
+      </void>
+      <void method="put">
+       <string>gradientColor</string>
+       <object idref="Color0"/>
+      </void>
+      <void method="put">
+       <string>backgroundColor</string>
+       <object idref="Color0"/>
+      </void>
+      <void method="put">
+       <string>bounds</string>
+       <object class="org.jgraph.graph.AttributeMap$SerializableRectangle2D" id="AttributeMap$SerializableRectangle2D2">
+        <void class="java.awt.geom.Rectangle2D$Double" method="getField">
+         <string>x</string>
+         <void method="set">
+          <object idref="AttributeMap$SerializableRectangle2D2"/>
+          <double>440.0</double>
+         </void>
+        </void>
+        <void class="java.awt.geom.Rectangle2D$Double" method="getField">
+         <string>y</string>
+         <void method="set">
+          <object idref="AttributeMap$SerializableRectangle2D2"/>
+          <double>140.0</double>
+         </void>
+        </void>
+        <void class="java.awt.geom.Rectangle2D$Double" method="getField">
+         <string>width</string>
+         <void method="set">
+          <object idref="AttributeMap$SerializableRectangle2D2"/>
+          <double>63.0</double>
+         </void>
+        </void>
+        <void class="java.awt.geom.Rectangle2D$Double" method="getField">
+         <string>height</string>
+         <void method="set">
+          <object idref="AttributeMap$SerializableRectangle2D2"/>
+          <double>64.0</double>
+         </void>
+        </void>
+       </object>
+      </void>
+      <void method="put">
+       <string>bordercolor</string>
+       <object idref="Color0"/>
+      </void>
+     </void>
+     <void property="classifierKey">
+      <string>model</string>
+     </void>
+     <void property="dataMap">
+      <void method="put">
+       <string>ATTR_KM_LEARNING_RATE</string>
+       <object class="com.rm.app.graph.Attribute">
+        <void property="name">
+         <string>ATTR_KM_LEARNING_RATE</string>
+        </void>
+        <void property="value">
+         <string>0.001</string>
+        </void>
+       </object>
+      </void>
+      <void method="put">
+       <string>ATTR_KM_EPOCHS</string>
+       <object class="com.rm.app.graph.Attribute">
+        <void property="name">
+         <string>ATTR_KM_EPOCHS</string>
+        </void>
+        <void property="value">
+         <string>50</string>
+        </void>
+       </object>
+      </void>
+      <void method="put">
+       <string>ATTR_KM_HIDDEN</string>
+       <object class="com.rm.app.graph.Attribute">
+        <void property="name">
+         <string>ATTR_KM_HIDDEN</string>
+        </void>
+        <void property="value">
+         <string>64,32</string>
+        </void>
+       </object>
+      </void>
+      <void method="put">
+       <string>ATTR_KM_BATCH_SIZE</string>
+       <object class="com.rm.app.graph.Attribute">
+        <void property="name">
+         <string>ATTR_KM_BATCH_SIZE</string>
+        </void>
+        <void property="value">
+         <string>32</string>
+        </void>
+       </object>
+      </void>
+     </void>
+     <void property="id">
+      <string>km1</string>
+     </void>
+     <void property="key">
+      <string>model.keras</string>
+     </void>
+     <void property="name">
+      <string>keras MLP</string>
+     </void>
+     <void property="posX">
+      <double>440.0</double>
+     </void>
+     <void property="posY">
+      <double>140.0</double>
+     </void>
+     <void property="userObject">
+      <string>keras MLP</string>
+     </void>
+     <void property="viewLabel">
+      <string>keras MLP</string>
+     </void>
+    </object>
+   </void>
+   <void method="add">
+    <object idref="DefaultPort3"/>
+   </void>
+   <void method="add">
+    <object idref="DefaultPort2"/>
+   </void>
+   <void method="add">
+    <object class="com.rm.app.graph.RMGraphCell" id="RMGraphCell3">
+     <void method="add">
+      <object idref="DefaultPort3"/>
+     </void>
+     <void property="attributes">
+      <void method="put">
+       <string>opaque</string>
+       <boolean>true</boolean>
+      </void>
+      <void method="put">
+       <string>icon</string>
+       <object class="javax.swing.ImageIcon">
+        <string>file:/C:/Users/harry/ws/ghb/ml/rml-studio/target/classes/com/rm/images/evaluation.jpg</string>
+       </object>
+      </void>
+      <void method="put">
+       <string>gradientColor</string>
+       <object idref="Color0"/>
+      </void>
+      <void method="put">
+       <string>backgroundColor</string>
+       <object idref="Color0"/>
+      </void>
+      <void method="put">
+       <string>bounds</string>
+       <object class="org.jgraph.graph.AttributeMap$SerializableRectangle2D" id="AttributeMap$SerializableRectangle2D3">
+        <void class="java.awt.geom.Rectangle2D$Double" method="getField">
+         <string>x</string>
+         <void method="set">
+          <object idref="AttributeMap$SerializableRectangle2D3"/>
+          <double>640.0</double>
+         </void>
+        </void>
+        <void class="java.awt.geom.Rectangle2D$Double" method="getField">
+         <string>y</string>
+         <void method="set">
+          <object idref="AttributeMap$SerializableRectangle2D3"/>
+          <double>140.0</double>
+         </void>
+        </void>
+        <void class="java.awt.geom.Rectangle2D$Double" method="getField">
+         <string>width</string>
+         <void method="set">
+          <object idref="AttributeMap$SerializableRectangle2D3"/>
+          <double>92.0</double>
+         </void>
+        </void>
+        <void class="java.awt.geom.Rectangle2D$Double" method="getField">
+         <string>height</string>
+         <void method="set">
+          <object idref="AttributeMap$SerializableRectangle2D3"/>
+          <double>66.0</double>
+         </void>
+        </void>
+       </object>
+      </void>
+      <void method="put">
+       <string>bordercolor</string>
+       <object idref="Color0"/>
+      </void>
+     </void>
+     <void property="classifierKey">
+      <string>evaluation</string>
+     </void>
+     <void property="dataMap">
+      <void method="put">
+       <string>ATTR_EVALUATION_LOG_FUNCTION</string>
+       <object class="com.rm.app.graph.Attribute">
+        <void property="name">
+         <string>ATTR_EVALUATION_LOG_FUNCTION</string>
+        </void>
+        <void property="value">
+         <string>&gt;0.9</string>
+        </void>
+       </object>
+      </void>
+     </void>
+     <void property="id">
+      <string>ka1</string>
+     </void>
+     <void property="key">
+      <string>evaluation.kerasacc</string>
+     </void>
+     <void property="name">
+      <string>keras Accuracy</string>
+     </void>
+     <void property="posX">
+      <double>640.0</double>
+     </void>
+     <void property="posY">
+      <double>140.0</double>
+     </void>
+     <void property="userObject">
+      <string>keras Accuracy</string>
+     </void>
+     <void property="viewLabel">
+      <string>keras Accuracy</string>
+     </void>
+    </object>
+   </void>
+   <void method="add">
+    <object idref="RMGraphEdge1"/>
+   </void>
+   <void method="add">
+    <object idref="DefaultPort0"/>
+   </void>
+  </void>
+  <void property="visibleSet">
+   <object idref="HashSet0"/>
+  </void>
+ </object>
+</java>
