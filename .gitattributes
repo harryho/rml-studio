@@ -13,4 +13,4 @@
 *.jar binary
 # the pinned dataset files are bytes, not text: their hashes are the pin, so
 # they must not be rewritten on the way in or out
-demo/data/UCI HAR Dataset/** -text
+"demo/data/UCI HAR Dataset/**" -text
