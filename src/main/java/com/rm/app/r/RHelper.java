@@ -660,7 +660,8 @@ public class RHelper {
 			flow.addItem(acc);
 		    }else if (RKerasEvaluateComponent.TYPE_EVALUATION_KERAS_ACC.equals(cell.getKey())) {
 			RKerasEvaluateComponent kacc = new RKerasEvaluateComponent(cell.getKey(),
-				paraValue(cell, RKerasEvaluateComponent.ATTR_EVALUATION_KERAS_ACC_EXPRESS));
+				paraValue(cell, RKerasEvaluateComponent.ATTR_EVALUATION_KERAS_ACC_EXPRESS),
+				paraValue(cell, RKerasEvaluateComponent.ATTR_EVALUATION_KERAS_TASK));
 			kacc.validation();
 			flow.addItem(kacc);
 		    }else if (RForecastAccuracyComponent.TYPE_EVALUATION_FCAST_ACC.equals(cell.getKey())) {
@@ -737,7 +738,10 @@ public class RHelper {
 				paraValue(cell, RKerasModelComponent.ATTR_KM_HIDDEN),
 				paraValue(cell, RKerasModelComponent.ATTR_KM_LEARNING_RATE),
 				paraValue(cell, RKerasModelComponent.ATTR_KM_EPOCHS),
-				paraValue(cell, RKerasModelComponent.ATTR_KM_BATCH_SIZE));
+				paraValue(cell, RKerasModelComponent.ATTR_KM_BATCH_SIZE),
+				paraValue(cell, RKerasModelComponent.ATTR_KM_TASK),
+				paraValue(cell, RKerasModelComponent.ATTR_KM_BATCHNORM),
+				paraValue(cell, RKerasModelComponent.ATTR_KM_DROPOUT));
 			keras.validation();
 			flow.addItem(keras);
 		    } else if (RModelComponent.TYPE_MODEL_ARIMA.equals(cell.getKey())) {
