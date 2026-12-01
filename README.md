@@ -66,6 +66,19 @@ scripts\build-win.cmd app-image
 dist\RMLStudio\RMLStudio.exe
 ```
 
+Build the image and launch the studio in one step (the launch keeps the console
+attached, so the engine's output is visible; a `.rmls` path opens that flow):
+
+```bat
+scripts\run-win.cmd
+scripts\run-win.cmd --no-build demo\flows\keras-abalone.rmls
+```
+
+`scripts\run-win.cmd` builds the app image (the same `app-image` target) and then
+starts it; `--no-build` launches the image as it stands, `--build-only` builds and
+stops. The launcher itself is copied into the image as `run-console.cmd`, so it
+survives every rebuild.
+
 The R packages install with one command (era-pinned versions for reproducible
 statistics):
 

@@ -94,6 +94,9 @@ rem jar (src/main/resources/themes), so only demo content and the editable
 rem logging config are staged here.
 xcopy /e /i /y demo dist\RMLStudio\demo >nul || exit /b 1
 xcopy /e /i /y config dist\RMLStudio\config >nul || exit /b 1
+rem the console launcher rides with the image: the rebuild removes the whole
+rem image, so a launcher that only lived there would vanish on every build
+copy /y scripts\run-console.cmd dist\RMLStudio\run-console.cmd >nul || exit /b 1
 mkdir "dist\RMLStudio\rmflow\My Flows"
 rem the demo flows live in the read-only demo tree (demo/flows); "My Flows"
 rem holds the user's own flows only, so nothing is seeded into it
