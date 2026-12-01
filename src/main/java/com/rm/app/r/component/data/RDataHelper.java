@@ -126,6 +126,14 @@ public class RDataHelper {
 			dataCom = new RDataImportComponent(dataCell.getKey(), dataCell
 					.getDataMap());
 
+		} else if (RDataComponent.TYPE_DATA_MODEL_KERASPREP.equals(dataCell.getKey())) {
+			// the prepared frame is read from the file the cell points at
+			dataCom = new RKerasPrepComponent(dataCell.getKey(),
+					dataCell.getParaStringValue(RKerasPrepComponent.ATTR_KP_LOCATION),
+					dataCell.getParaStringValue(RKerasPrepComponent.ATTR_KP_DATA_NAME),
+					dataCell.getParaStringValue(RKerasPrepComponent.ATTR_KP_COL_NAMES),
+					dataCell.getParaStringValue(RKerasPrepComponent.ATTR_KP_ENCODE),
+					dataCell.getParaStringValue(RKerasPrepComponent.ATTR_KP_SEPARATION));
 		} else if (RDataComponent.TYPE_DATA_MODEL_KERASSPLIT.equals(dataCell.getKey())) {
 			dataCom = new RKerasSplitComponent(dataCell.getKey(),
 					dataCell.getParaStringValue(RKerasSplitComponent.ATTR_KS_INPUT),
