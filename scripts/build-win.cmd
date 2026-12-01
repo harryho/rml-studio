@@ -60,9 +60,15 @@ if exist dist\RMLStudio\rmflow\"My Flows"\*.rmls (
     mkdir "%RML_FLOW_BACKUP%"
     copy /y dist\RMLStudio\rmflow\"My Flows"\*.rmls "%RML_FLOW_BACKUP%" >nul
 )
+rem the app must be closed before the image is removed: deleting first and
+rem checking afterwards leaves a half-deleted image behind
+tasklist /fi "IMAGENAME eq RMLStudio.exe" 2>nul | findstr /i "RMLStudio.exe" >nul && (
+    echo [build-win] RMLStudio.exe is running - close the app and retry.
+    exit /b 1
+)
 if exist dist\RMLStudio rmdir /s /q dist\RMLStudio
 if exist dist\RMLStudio (
-    echo [build-win] dist\RMLStudio is in use - close RMLStudio.exe and retry.
+    echo [build-win] dist\RMLStudio could not be removed - close RMLStudio.exe and retry.
     exit /b 1
 )
 rem stage a clean runtime layout — --input . would copy the whole project
@@ -85,8 +91,9 @@ rem logging config are staged here.
 xcopy /e /i /y demo dist\RMLStudio\demo >nul || exit /b 1
 xcopy /e /i /y config dist\RMLStudio\config >nul || exit /b 1
 mkdir "dist\RMLStudio\rmflow\My Flows"
+rem the demo flows live in the read-only demo tree (demo/flows); "My Flows"
+rem holds the user's own flows only, so nothing is seeded into it
 if exist "%RML_FLOW_BACKUP%\*.rmls" copy /y "%RML_FLOW_BACKUP%\*.rmls" "dist\RMLStudio\rmflow\My Flows\" >nul
-for %%f in (demo\flows\*.rmls) do if not exist "dist\RMLStudio\rmflow\My Flows\%%~nxf" copy /y "%%f" "dist\RMLStudio\rmflow\My Flows\" >nul
 rem runtime logging — SystemLogger loads <root>/config/log4j.properties from
 rem the staged config/; logs/ must pre-exist for the appender
 mkdir "dist\RMLStudio\logs"
