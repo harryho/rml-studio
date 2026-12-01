@@ -29,6 +29,7 @@ import com.rm.app.r.component.model.RMLR3Component;
 import com.rm.app.r.component.model.RXGBComponent;
 import com.rm.app.r.component.model.RARIMAComponent;
 import com.rm.app.r.component.model.RKerasModelComponent;
+import com.rm.app.r.component.model.RKerasLSTMComponent;
 import com.rm.app.r.component.model.RNeuralnetComponent;
 import com.rm.app.r.component.model.RModelComponent;
 import com.rm.app.r.component.model.RNNComponent;
@@ -38,6 +39,7 @@ import com.rm.app.r.component.evaluation.RAccuracyComponent;
 import com.rm.app.r.component.evaluation.RXGBRMSEComponent;
 import com.rm.app.r.component.evaluation.RForecastAccuracyComponent;
 import com.rm.app.r.component.evaluation.RKerasEvaluateComponent;
+import com.rm.app.r.component.evaluation.RKerasConfusionComponent;
 import com.rm.app.r.component.evaluation.RConfusionComponent;
 import com.rm.app.r.component.evaluation.RCookComponent;
 import com.rm.app.r.component.evaluation.RDffitsComponent;
@@ -664,6 +666,11 @@ public class RHelper {
 				paraValue(cell, RKerasEvaluateComponent.ATTR_EVALUATION_KERAS_TASK));
 			kacc.validation();
 			flow.addItem(kacc);
+		    }else if (RKerasConfusionComponent.TYPE_EVALUATION_KERAS_CONFUSION.equals(cell.getKey())) {
+			RKerasConfusionComponent kconf = new RKerasConfusionComponent(cell.getKey(),
+				paraValue(cell, RKerasConfusionComponent.ATTR_EVALUATION_KERAS_CONF_EXPRESS));
+			kconf.validation();
+			flow.addItem(kconf);
 		    }else if (RForecastAccuracyComponent.TYPE_EVALUATION_FCAST_ACC.equals(cell.getKey())) {
 			RForecastAccuracyComponent facc = new RForecastAccuracyComponent(cell.getKey(),
 				paraValue(cell, RForecastAccuracyComponent.ATTR_FCAST_SERIES),
@@ -733,6 +740,17 @@ public class RHelper {
 				paraValue(cell, RXGBComponent.ATTR_XGB_MAX_DEPTH));
 			xgb.validation();
 			flow.addItem(xgb);
+		    } else if (RModelComponent.TYPE_MODEL_KERASLSTM.equals(cell.getKey())) {
+			RKerasLSTMComponent lstm = new RKerasLSTMComponent(cell.getKey(),
+				paraValue(cell, RKerasLSTMComponent.ATTR_KL_DENSE_UNITS),
+				paraValue(cell, RKerasLSTMComponent.ATTR_KL_UNITS),
+				paraValue(cell, RKerasLSTMComponent.ATTR_KL_L2),
+				paraValue(cell, RKerasLSTMComponent.ATTR_KL_LEARNING_RATE),
+				paraValue(cell, RKerasLSTMComponent.ATTR_KL_EPOCHS),
+				paraValue(cell, RKerasLSTMComponent.ATTR_KL_BATCH_SIZE),
+				paraValue(cell, RKerasLSTMComponent.ATTR_KL_SEED));
+			lstm.validation();
+			flow.addItem(lstm);
 		    } else if (RModelComponent.TYPE_MODEL_KERAS.equals(cell.getKey())) {
 			RKerasModelComponent keras = new RKerasModelComponent(cell.getKey(),
 				paraValue(cell, RKerasModelComponent.ATTR_KM_HIDDEN),
