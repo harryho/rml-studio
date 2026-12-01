@@ -14,6 +14,7 @@ public interface RDataComponent extends RComponent{
 	public static final String TYPE_DATA_MODEL_TSBUILD = "dataModel.tsbuild";
 	public static final String TYPE_DATA_MODEL_KERASSPLIT = "dataModel.kerassplit";
 	public static final String TYPE_DATA_MODEL_KERASPREP = "dataModel.kerasprep";
+	public static final String TYPE_DATA_MODEL_SEQRESHAPE = "dataModel.seqreshape";
 
 	public String getDataParaName();
 

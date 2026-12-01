@@ -172,6 +172,10 @@
 					<option id="ATTR_EVALUATION_KERAS_TASK_REGRESSION" name="regression" value="regression" />
 				</att>
 			</component>
+				<component key="evaluation.kerasconf">
+				<att id="ATTR_EVALUATION_KERAS_CONF_EXPRESS" name="Logic Function" editable="" type="textfield" visible="true" value="&gt;0.85"
+					discription="" />
+			</component>
 			<component key="evaluation.fcastacc">
 				<att id="ATTR_FCAST_SERIES" name="Price Series" editable="" visible="true" type="textfield" value="nflx_close"
 					discription="" />
@@ -311,6 +315,22 @@
 				<att id="ATTR_KM_BATCHNORM" name="Batch Normalization" editable="" visible="true" type="checkbox" value="0"
 					discription="" />
 				<att id="ATTR_KM_DROPOUT" name="Dropout Rate" editable="" visible="true" type="textfield" value=""
+					discription="" />
+			</component>
+			<component key="model.keraslstm">
+				<att id="ATTR_KL_DENSE_UNITS" name="Step Dense Units" editable="" visible="true" type="textfield" value="64"
+					discription="" />
+				<att id="ATTR_KL_UNITS" name="LSTM Units" editable="" visible="true" type="textfield" value="64"
+					discription="" />
+				<att id="ATTR_KL_L2" name="L2 Factor" editable="" visible="true" type="textfield" value="0.0015"
+					discription="" />
+				<att id="ATTR_KL_LEARNING_RATE" name="Learning Rate" editable="" visible="true" type="textfield" value="0.0025"
+					discription="" />
+				<att id="ATTR_KL_EPOCHS" name="Epochs" editable="" visible="true" type="textfield" value="50"
+					discription="" />
+				<att id="ATTR_KL_BATCH_SIZE" name="Batch Size" editable="" visible="true" type="textfield" value="1024"
+					discription="" />
+				<att id="ATTR_KL_SEED" name="Seed" editable="" visible="true" type="textfield" value="42"
 					discription="" />
 			</component>
 			<component key="model.arima">
@@ -455,6 +475,16 @@
 				<att id="ATTR_DATA_MODEL_DATA_LOCATION" name="Location" editable="" visible="true" type="textfield" value="" />
 				<att id="ATTR_DATA_MODEL_DATA_NAME" name="Data name" editable="" visible="true" type="textfield" value="" />
 
+			</component>
+			<component key="dataModel.seqreshape">
+				<att id="ATTR_SR_ROOT" name="Dataset Folder" editable="" visible="true" type="textfield" value="demo/data/UCI HAR Dataset"
+					discription="" />
+				<att id="ATTR_SR_WINDOW" name="Window Length" editable="" visible="true" type="textfield" value="128"
+					discription="" />
+				<att id="ATTR_SR_AXES" name="Axis Count" editable="" visible="true" type="textfield" value="9"
+					discription="" />
+				<att id="ATTR_SR_CLASSES" name="Class Count" editable="" visible="true" type="textfield" value="6"
+					discription="" />
 			</component>
 			<component key="dataModel.kerasprep">
 				<att id="ATTR_KP_LOCATION" name="Data File" editable="" visible="true" type="textfield" value="demo/data/abalone.data"
