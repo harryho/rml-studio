@@ -8,9 +8,9 @@ import com.rm.app.r.flow.RFlowProperties;
  * The keras sequential builder: the layer stack, compile, fit with
  * validation data, and the training-history plot drawn into the flow's PNG.
  *
- * <p>Runs on the keras3 R interface over TensorFlow (the accepted backend
- * pairing — see the environment pins ledger). The R and TensorFlow seeds are
- * pinned by the split component that precedes this one in the flow.
+ * <p>Runs on the keras3 R interface over TensorFlow, the accepted backend
+ * pairing. The R and TensorFlow seeds are pinned by the split component that
+ * precedes this one in the flow.
  */
 public class RKerasModelComponent implements RModelComponent {
 
@@ -74,7 +74,7 @@ public class RKerasModelComponent implements RModelComponent {
 		c.append("library(keras3)\n");
 		// the dense stack is ONE statement: a trailing %>% at a line end
 		// chains into the NEXT statement (the compile), leaving the model
-		// uncompiled — each line must be complete (2026-11-30, T6 build)
+		// uncompiled — each line must be complete
 		c.append("model <- keras_model_sequential(input_shape = c(ncol(X_train)))\n");
 		StringBuilder stack = new StringBuilder("model <- model %>% ");
 		String[] units = hidden.split(",");
@@ -93,11 +93,14 @@ public class RKerasModelComponent implements RModelComponent {
 		String png = properties.getPngFile();
 		c.append("png(filename = '").append(png)
 				.append("', width = 480, height = 480, pointsize = 12, bg = 'white')\n");
-		c.append("plot(as.numeric(history$history$loss), type = 'l', col = 'blue', ylab = 'loss', xlab = 'epoch', main = 'training history')\n");
-		c.append("lines(as.numeric(history$history$accuracy), col = 'green')\n");
+		// the keras3 training-history object keeps the per-epoch series under
+		// $metrics — there is no $history field, and a NULL series leaves the
+		// plot with no finite x limits
+		c.append("plot(as.numeric(history$metrics$loss), type = 'l', col = 'blue', ylab = 'loss', xlab = 'epoch', main = 'training history')\n");
+		c.append("lines(as.numeric(history$metrics$accuracy), col = 'green')\n");
 
-		c.append("cat(paste0('").append(MARKER).append("', tail(as.numeric(history$history$loss), 1), '|', ")
-				.append("tail(as.numeric(history$history$accuracy), 1)))\n");
+		c.append("cat(paste0('").append(MARKER).append("', tail(as.numeric(history$metrics$loss), 1), '|', ")
+				.append("tail(as.numeric(history$metrics$accuracy), 1)))\n");
 		return c.toString();
 	}
 
