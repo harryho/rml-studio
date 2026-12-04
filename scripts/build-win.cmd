@@ -77,6 +77,16 @@ tasklist /fi "IMAGENAME eq RMLStudio.exe" 2>nul | findstr /i "RMLStudio.exe" >nu
     echo [build-win] RMLStudio.exe is running - close the app and retry.
     exit /b 1
 )
+tasklist /FI "IMAGENAME eq RMLStudio.exe" 2>nul | find /I "RMLStudio.exe" >nul
+if not errorlevel 1 (
+    choice /C YN /N /T 20 /D Y /M "A studio is running - close it and rebuild? [Y/n (20s auto-yes)]"
+    if errorlevel 2 (
+        echo [build-win] kept the running studio - rebuild cancelled.
+        exit /b 1
+    )
+    taskkill /f /im RMLStudio.exe >nul 2>&1
+    timeout /t 2 /nobreak >nul
+)
 if exist dist\RMLStudio rmdir /s /q dist\RMLStudio
 if exist dist\RMLStudio (
     echo [build-win] dist\RMLStudio could not be removed - close RMLStudio.exe and retry.
