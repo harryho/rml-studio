@@ -42,8 +42,11 @@ public class RMXMLLoader {
 		// try {
 		Object file = readFile(fileName);
 		if (file != null) {
-			RMAppContext.getGraph()
-					.setGraphLayoutCache((GraphLayoutCache) file);
+			// the swap goes through the one helper so the model-bound
+			// listeners re-bind — the decoded cache carries its own model,
+			// and a plain setGraphLayoutCache would leave undo, the status
+			// bar and the pane's scale hooks deaf
+			com.rm.app.r.RHelper.attachCanvasCache((GraphLayoutCache) file);
 			GraphModel model = new RMModel();
 			RMCellViewFactory cellViewFactory = (RMCellViewFactory) RMAppContext.get(RMAppConst.RM_GRAPH_CELL_VIEW_FACTORY);
 			GraphLayoutCache cache = RMAppContext.getGraph()			

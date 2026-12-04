@@ -3,12 +3,18 @@ package com.rm.app.r;
 import java.awt.Color;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import javax.swing.SwingUtilities;
+
+import com.rm.app.RMApp;
+import com.rm.app.RMAppConst;
 import com.rm.app.RMAppContext;
 import com.rm.app.exception.RMException;
 import com.rm.app.graph.Attribute;
+import com.rm.app.graph.RMGraph;
 import com.rm.app.graph.RMGraphCell;
 import com.rm.app.log.RMLogger;
 import com.rm.app.r.component.data.RDataComponent;
@@ -74,16 +80,131 @@ public class RHelper {
 
     public static boolean isRunning = false;
 
+    /** Every session of this application run, oldest first. */
+    private static final List<RunSession> SESSIONS = new CopyOnWriteArrayList<RunSession>();
+
+    public static List<RunSession> sessions() {
+	return SESSIONS;
+    }
+
+    /** The one running session, or null. Many finished sessions may coexist. */
+    public static RunSession activeSession() {
+	for (RunSession s : SESSIONS) {
+	    if (s.isRunning())
+		return s;
+	}
+	return null;
+    }
+
+    public static boolean isRunActive() {
+	return activeSession() != null;
+    }
+
+    public static void recordQueued(String flowName, String flowPath) {
+	SESSIONS.add(new RunSession(flowName, flowPath, null, false, null, RunSession.State.QUEUED));
+    }
+
+    public static void removeSession(RunSession session) {
+	if (session == null || !session.isFinished())
+	    return;
+	if (session.textWindow != null)
+	    session.textWindow.dispose();
+	if (session.graphWindow != null)
+	    session.graphWindow.dispose();
+	SESSIONS.remove(session);
+    }
+
+    /**
+     * Put a session's canvas back: the snapshot re-attaches through the one
+     * swap helper (which re-binds the model listeners), then the file
+     * identity the session captured at ▶ is restored. The snapshot shows what
+     * ran, not what the file says now.
+     */
+    public static void showSession(RunSession session) {
+	if (session == null || session.snapshot == null)
+	    return;
+	attachCanvasCache(session.snapshot);
+	RMGraph graph = RMAppContext.getGraph();
+	graph.setReferXML(session.snapshotReferXML);
+	graph.setIsSaved(session.snapshotSaved);
+    }
+
+    /** Bring a session's own output windows forward. */
+    public static void showSessionOutput(RunSession session) {
+	if (session == null)
+	    return;
+	if (session.textWindow != null)
+	    session.textWindow.setVisible(true);
+	if (session.graphWindow != null)
+	    session.graphWindow.setVisible(true);
+    }
+
+    /**
+     * The one canvas swap: install the new layout cache, then re-bind every
+     * model-bound listener if the swap replaced the model. Without the
+     * re-bind, undo, the status bar and the pane's scale listeners stay
+     * registered on the replaced model and go deaf.
+     */
+    public static void attachCanvasCache(org.jgraph.graph.GraphLayoutCache newCache) {
+	RMGraph graph = RMAppContext.getGraph();
+	org.jgraph.graph.GraphLayoutCache oldCache = graph.getGraphLayoutCache();
+	org.jgraph.graph.GraphModel oldModel = graph.getModel();
+	graph.setGraphLayoutCache(newCache);
+	org.jgraph.graph.GraphModel newModel = graph.getModel();
+	if (newModel == oldModel)
+	    return;
+	RMApp app = RMAppContext.getRMApp();
+	if (app != null)
+	    app.swapModelBindings(oldCache, newCache);
+	Object pane = RMAppContext.get(RMAppConst.RM_RESEARCH_FLOW_PANE);
+	if (pane instanceof com.rm.app.ui.RMAppDiagramPane)
+	    ((com.rm.app.ui.RMAppDiagramPane) pane).swapModelBindings(oldCache, newCache);
+	com.rm.app.util.RMAppFocusManager.currentGraphFocusManager
+		.swapModelBindings(oldCache, newCache);
+    }
+
+    private static String flowNameOf(RMGraph graph) {
+	String path = graph.getReferXML();
+	if (path == null || path.trim().isEmpty())
+	    return "untitled";
+	String name = path.replace('\\', '/');
+	int slash = name.lastIndexOf('/');
+	name = name.substring(slash + 1);
+	if (name.toLowerCase().endsWith(".rmls"))
+	    name = name.substring(0, name.length() - 5);
+	return name;
+    }
+
+    /**
+     * Hide (never dispose) the output windows that belong to the active
+     * session — a canvas swap must leave the session's results reachable.
+     * Windows with no session behind them keep the era dispose behaviour.
+     */
+    public static void hideCurrentOutputWindow() {
+	RunSession session = activeSession();
+	if (session != null) {
+	    if (CURRENT_OUTPUT_GRAGH_WINDOW != null)
+		CURRENT_OUTPUT_GRAGH_WINDOW.setVisible(false);
+	    if (CURRENT_OUTPUT_TEXT_WINDOW != null)
+		CURRENT_OUTPUT_TEXT_WINDOW.setVisible(false);
+	    return;
+	}
+	cleanCurrentOutputWindow();
+    }
+
     public static boolean stopReasearchFlow() {
-	RMLogger.debug("==========> i want to stop! " + CURRENT_FLOW.hasStopCommand);
+	RMLogger.debug("==========> i want to stop! "
+		+ (CURRENT_FLOW == null ? "null" : String.valueOf(CURRENT_FLOW.hasStopCommand)));
 	RMLogger.debug("==========> i want to stop CURRENT_WORKER =  " + CURRENT_WORKER);
 	RMLogger.debug("==========> i want to stop CURRENT_FLOW =  " + CURRENT_FLOW);
-	if (CURRENT_WORKER != null && CURRENT_FLOW != null) {
-	    if (isRunning) {
-		CURRENT_FLOW.hasStopCommand = true;
-		CURRENT_WORKER.interrupt();
-		cleanRunningStatus();
-	    }
+	RunSession session = activeSession();
+	if (CURRENT_WORKER != null && CURRENT_FLOW != null && session != null && session.isRunning()) {
+	    session.stopRequested = true;
+	    CURRENT_FLOW.hasStopCommand = true;
+	    CURRENT_WORKER.interrupt();
+	    // isRunning stays true until the worker's finish hook runs — the
+	    // run has not left the R engine yet, and a second run must not
+	    // start while it holds it
 	}
 	return true;
     }
@@ -91,24 +212,36 @@ public class RHelper {
     public static boolean runResearchFlow(List flows) throws Exception {
 
 	setRunningStatus();
-	cleanCurrentOutputWindow();
+	RMGraph runGraph = RMAppContext.getGraph();
+	final RunSession session = new RunSession(flowNameOf(runGraph), runGraph.getReferXML(),
+		runGraph.getGraphLayoutCache(), runGraph.isSaved(), runGraph.getReferXML());
+	SESSIONS.add(session);
 
 	boolean result = false;
 	if (flows == null || flows.size() == 0) {
+	    session.finish(false);
+	    session.outcome = "nothing to run";
+	    cleanRunningStatus();
 	    return result;
 	}
 	RMLogger.debug("flows:" + flows);
 	List<RFlow> rfolws = getRResearchFlow(flows);
 	RMLogger.info("Validation is ok.");
-	CURRENT_WORKER = new RMWorker(rfolws) {
+	final List<RFlow> flowList = rfolws;
+	CURRENT_WORKER = new RMWorker(flowList) {
 
 	    boolean result = false;
 
 	    public Object construct() {
-		TextWindow tw = new TextWindow();
+		boolean headless = java.awt.GraphicsEnvironment.isHeadless();
+		TextWindow tw = headless ? null : new TextWindow(session.flowName);
+		session.textWindow = tw;
 		RMLogger.warn("Research flow is running ... ");
-		for (int i = 0, k = rfolws.size(); i < k; i++) {
-		    CURRENT_FLOW = rfolws.get(i);
+		for (int i = 0, k = flowList.size(); i < k; i++) {
+		    CURRENT_FLOW = flowList.get(i);
+		    session.flow = CURRENT_FLOW;
+		    session.progressText = session.flowName + " (" + (i + 1) + "/" + k + ")";
+		    updateRunningChip();
 		    try {
 			result = CURRENT_FLOW.run();
 			if (result) {
@@ -123,13 +256,16 @@ public class RHelper {
 		}
 		if (result) {
 		    RMLogger.warn("Research flow launch successfully!");
-		    tw.display();
-		    CURRENT_OUTPUT_TEXT_WINDOW = tw;
+		    if (tw != null) {
+			tw.display();
+			CURRENT_OUTPUT_TEXT_WINDOW = tw;
+		    }
 		} else {
 		    RMLogger.warn("Research flow launch unsuccessfully!");
 		}
 
 		RMLogger.warn("END");
+		session.finish(result);
 		cleanRunningStatus();
 		return result;
 	    }
@@ -140,16 +276,33 @@ public class RHelper {
 	return result;
     }
 
+    private static void updateRunningChip() {
+	RunSession session = activeSession();
+	final String text = session == null ? "RML Studio"
+	    : "Running: " + (session.progressText.isEmpty() ? session.flowName : session.progressText);
+	SwingUtilities.invokeLater(new Runnable() {
+	    public void run() {
+		com.rm.app.ui.RMAppStatusBar.setLeftStatus(text);
+	    }
+	});
+    }
+
     public static void cleanRunningStatus() {
 	isRunning = false;
-	RMAppContext.stopButton.setBackground(new Color(204, 100, 100));
-	RMAppContext.runButton.setBackground(new Color(255, 255, 255));
+	updateRunningChip();
+	if (RMAppContext.stopButton != null)
+	    RMAppContext.stopButton.setBackground(new Color(204, 100, 100));
+	if (RMAppContext.runButton != null)
+	    RMAppContext.runButton.setBackground(new Color(255, 255, 255));
     }
 
     public static void setRunningStatus() {
 	isRunning = true;
-	RMAppContext.runButton.setBackground(new Color(204, 100, 100));
-	RMAppContext.stopButton.setBackground(new Color(255, 255, 255));
+	updateRunningChip();
+	if (RMAppContext.runButton != null)
+	    RMAppContext.runButton.setBackground(new Color(204, 100, 100));
+	if (RMAppContext.stopButton != null)
+	    RMAppContext.stopButton.setBackground(new Color(255, 255, 255));
     }
 
     private static List<RFlow> getRResearchFlow(List flows) throws Exception {

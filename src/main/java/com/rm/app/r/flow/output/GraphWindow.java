@@ -36,7 +36,15 @@ public class GraphWindow extends JFrame {
 			}
 
 		});
-		
+
+	}
+
+	/** The graph window of one flow — its title names the flow. */
+	public static GraphWindow forFlow(String flowName) {
+		GraphWindow gw = new GraphWindow();
+		gw.setTitle(flowName == null || flowName.isEmpty() ? "RMLS.R.Graph"
+				: flowName + " — Graph");
+		return gw;
 	}
 
 	public boolean displayPng(String file) {

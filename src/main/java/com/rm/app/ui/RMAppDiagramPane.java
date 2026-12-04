@@ -27,6 +27,8 @@ import org.jgraph.event.GraphLayoutCacheEvent;
 import org.jgraph.event.GraphLayoutCacheListener;
 import org.jgraph.event.GraphModelEvent;
 import org.jgraph.event.GraphModelListener;
+import org.jgraph.graph.GraphLayoutCache;
+import org.jgraph.graph.GraphModel;
 import org.jgraph.graph.GraphUndoManager;
 
 import com.rm.app.graph.RMGraph;
@@ -138,6 +140,37 @@ public class RMAppDiagramPane extends JScrollPane implements Printable {
 	 */
 	protected PropertyChangeListener autoScaleResetListener = createAutoScaleResetListener();
 
+	/** Min-size/scale hook on the model — re-bound when a swap replaces the model. */
+	protected GraphModelListener modelListener;
+
+	/** Min-size/scale hook on the cache — re-bound when a swap replaces the cache. */
+	protected GraphLayoutCacheListener cacheListener;
+
+	/**
+	 * Re-binds this pane's undo, model and cache listeners after a canvas
+	 * swap replaced the model under the graph.
+	 */
+	public void swapModelBindings(GraphLayoutCache oldCache, GraphLayoutCache newCache) {
+		GraphModel oldModel = oldCache == null ? null : oldCache.getModel();
+		GraphModel newModel = newCache == null ? null : newCache.getModel();
+		if (oldModel != null && oldModel != newModel) {
+			oldModel.removeUndoableEditListener(getGraphUndoManager());
+			if (modelListener != null)
+				oldModel.removeGraphModelListener(modelListener);
+		}
+		if (newModel != null) {
+			newModel.addUndoableEditListener(getGraphUndoManager());
+			if (modelListener != null)
+				newModel.addGraphModelListener(modelListener);
+		}
+		if (oldCache != null && oldCache != newCache && cacheListener != null) {
+			oldCache.removeGraphLayoutCacheListener(cacheListener);
+		}
+		if (newCache != null && cacheListener != null) {
+			newCache.addGraphLayoutCacheListener(cacheListener);
+		}
+	}
+
 	/**
 	 * Bound property names for the respective properties.
 	 */
@@ -170,7 +203,7 @@ public class RMAppDiagramPane extends JScrollPane implements Printable {
 		graph.addPropertyChangeListener(autoScaleResetListener);
 
 		// Install listener for adjusting min size and autoscaling
-		graph.getModel().addGraphModelListener(new GraphModelListener() {
+		graph.getModel().addGraphModelListener(modelListener = new GraphModelListener() {
 			public void graphChanged(GraphModelEvent e) {
 				updateMinimumSize();
 				updateScale();
@@ -178,7 +211,7 @@ public class RMAppDiagramPane extends JScrollPane implements Printable {
 		});
 
 		// Same for the layout cache
-		graph.getGraphLayoutCache().addGraphLayoutCacheListener(new GraphLayoutCacheListener() {
+		graph.getGraphLayoutCache().addGraphLayoutCacheListener(cacheListener = new GraphLayoutCacheListener() {
 			public void graphLayoutCacheChanged(GraphLayoutCacheEvent e) {
 				updateMinimumSize();
 				updateScale();

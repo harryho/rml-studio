@@ -60,6 +60,7 @@ public class RMAppMainPanel {
 	leftTabAnalyPane.add(label, BorderLayout.NORTH);
 	leftTabbedPane.add("Analysis ", new RMAnalysisTaskPane());
 	leftTabbedPane.add("Data", new RMDataTaskPane());
+	leftTabbedPane.add("Runs", new RMRunsPane());
 	leftTabbedPane.setMinimumSize(new Dimension(250, 300));
 	leftTabbedPane.setOpaque(true);
 

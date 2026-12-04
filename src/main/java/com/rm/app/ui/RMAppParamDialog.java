@@ -13,6 +13,7 @@ import com.rm.app.log.RMLogger;
 import com.rm.app.r.component.data.RDataCache;
 import com.rm.app.r.component.data.RDataComponent;
 import com.rm.app.r.component.equation.REQComponent;
+import com.rm.app.ui.action.ActionHelper;
 import com.rm.app.ui.tool.RMEqSEMParamDialogBuilder;
 import com.rm.app.ui.tool.RMImportDataDialogBuilder;
 import com.rm.app.ui.tool.RMParamDialogBuilder;
@@ -45,6 +46,12 @@ public class RMAppParamDialog extends JDialog {
 		}
 
 		if (compExam) {
+			// the variable list needs the R engine; while a session runs the
+			// engine belongs to the run — refuse rather than freeze
+			if (!ActionHelper.dataDialogAllowed()) {
+				ActionHelper.refuseDataDialog();
+				return;
+			}
 			RDataCache cache = RDataCache.getIntance();
 			cache.initial(false);
 

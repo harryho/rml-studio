@@ -10,6 +10,7 @@ import com.rm.app.exception.RMException;
 import com.rm.app.log.RMLogger;
 import com.rm.app.r.RHelper;
 import com.rm.app.r.RMEngine;
+import com.rm.app.r.RunSession;
 import com.rm.app.r.component.RComponent;
 import com.rm.app.r.component.data.RDataCache;
 import com.rm.app.r.component.data.RDataComponent;
@@ -50,103 +51,122 @@ public class RFlow {
 
 	properties.setPngFile(pngFile);
 
-	// RMEngine.execute("png(filename = '" + pngFile
-	// + "',width = 480, height = 480, pointsize = 12, bg = 'white')",
-	// false);
-
-	for (int i = 0, k = items.size(); i < k; i++) {
-
-	    RComponent item = items.get(i);
-	    RMLogger.debug("Rflow item " + i + "======> " + item.getKey());
-
-	    // Notice that data has been load on cache.then not need to load it
-	    // again.
-	    if (RDataHelper.isDataComponent(item)) {
-		RDataComponent dataCom = (RDataComponent) item;
-		if (RDataCache.getIntance().isDataLoaded(dataCom)) {
-		    RMLogger.debug("Use the data on cache.");
-		    continue;
-		}
-	    }
-
-	    executeComponent(item);
-
-	    StringBuffer sb = RMEngine.MAINRCONSOLE.callBackMessage;
-	    RMEngine.MAINRCONSOLE.cleanCallBackMessage();
-	    // handle the callback
-	    if (hasError(sb.toString())) {
-		RMLogger.error("Error found.");
-		RMLogger.info(sb.toString());
-		return false;
-	    }
-	    int callBackCode = item.handleCallBack(sb, getProperties());
-	    // if the call back is from P-value,try to remove the unsuccessful
-	    // variables
-	    if (callBackCode == RComponent.REPROCESS && (item instanceof RPValueComponent)) {
-
-		// just do this for MR.
-		RPValueComponent pv = (RPValueComponent) item;
-		List<String> errorList = pv.getFailedVar();
-		RMLogger.debug("errorList++++++++++++++++++++++++>" + errorList);
-		if (errorList != null && errorList.size() > 0) {
-		    List<String> indpl = properties.getIndepend_var();
-		    RMLogger.debug("indpl++++++++++++++++++++++++>" + indpl);
-
-		    List<String> newIndepend = new ArrayList<String>();
-		    for (int ki = 0; ki < indpl.size(); ki++) {
-			String indv = indpl.get(ki);
-			if (!errorList.contains(indv)) {
-			    newIndepend.add(indv);
-			}
-
-		    }
-		    RMLogger.debug("newIndepend++++++++++++++++++++++++>" + newIndepend);
-		    if (newIndepend.size() > 0) {
-			properties.setIndepend_var(newIndepend);
-			properties.generateNewSummaryParam();
-			i = 0;// repeat foreach again from next by DB component
-			RMLogger.warn("Suggest to use independent variables:" + newIndepend);
-			RMLogger.info("Continue ...");
-
-		    } else {
-			RMLogger.warn("All the independent variables do not pass P-value tests");
-			JOptionPane.showMessageDialog(null, "All the independent variables do not pass P-value tests!");
-			return false;
-		    }
-		}
-
-	    } else if (callBackCode == RComponent.REPROCESS
-		    && (item instanceof RRstudentComponent || item instanceof RCookComponent || item instanceof RDffitsComponent || item instanceof RHATComponent)) {
-		System.out.println(" ############################################################ ");
-		i = 0;
-	    } else if (callBackCode == RComponent.SKIP && (item instanceof RGLSComponent)) {
-		System.out.println(" ############################################################ ");
-		i = items.size() - 2;
-	    } else if (callBackCode == RComponent.ERROR) {
-		return false;
-	    }
-
-	}// End of for
-
-	// deal with result graph
-	GraphWindow gw = new GraphWindow();
-
-	// RMEngine.execute("plot(" + properties.getSummaryParam() + ")",
-	// false);
-	RMEngine.execute("dev.off()", false);
 	try {
-	    Thread.sleep(RComponent.HOLD_MS);
-	} catch (InterruptedException e) {
-	    e.printStackTrace();
-	}
-	System.out.println("  gw.displayPng(pngFile)   " + gw.displayPng(pngFile));
-	if (gw.displayPng(pngFile)) {// if any graph output
+	    for (int i = 0, k = items.size(); i < k; i++) {
 
-	    RHelper.CURRENT_OUTPUT_GRAGH_WINDOW = gw;
+		RComponent item = items.get(i);
+		RMLogger.debug("Rflow item " + i + "======> " + item.getKey());
+		reportProgress(i + 1, k);
+
+		// Notice that data has been load on cache.then not need to load it
+		// again.
+		if (RDataHelper.isDataComponent(item)) {
+		    RDataComponent dataCom = (RDataComponent) item;
+		    if (RDataCache.getIntance().isDataLoaded(dataCom)) {
+			RMLogger.debug("Use the data on cache.");
+			continue;
+		    }
+		}
+
+		executeComponent(item);
+
+		StringBuffer sb = RMEngine.MAINRCONSOLE.callBackMessage;
+		RMEngine.MAINRCONSOLE.cleanCallBackMessage();
+		// handle the callback
+		if (hasError(sb.toString())) {
+		    RMLogger.error("Error found.");
+		    RMLogger.info(sb.toString());
+		    return false;
+		}
+		int callBackCode = item.handleCallBack(sb, getProperties());
+		// if the call back is from P-value,try to remove the unsuccessful
+		// variables
+		if (callBackCode == RComponent.REPROCESS && (item instanceof RPValueComponent)) {
+
+		    // just do this for MR.
+		    RPValueComponent pv = (RPValueComponent) item;
+		    List<String> errorList = pv.getFailedVar();
+		    RMLogger.debug("errorList++++++++++++++++++++++++>" + errorList);
+		    if (errorList != null && errorList.size() > 0) {
+			List<String> indpl = properties.getIndepend_var();
+			RMLogger.debug("indpl++++++++++++++++++++++++>" + indpl);
+
+			List<String> newIndepend = new ArrayList<String>();
+			for (int ki = 0; ki < indpl.size(); ki++) {
+			    String indv = indpl.get(ki);
+			    if (!errorList.contains(indv)) {
+				newIndepend.add(indv);
+			    }
+
+			}
+			RMLogger.debug("newIndepend++++++++++++++++++++++++>" + newIndepend);
+			if (newIndepend.size() > 0) {
+			    properties.setIndepend_var(newIndepend);
+			    properties.generateNewSummaryParam();
+			    i = 0;// repeat foreach again from next by DB component
+			    RMLogger.warn("Suggest to use independent variables:" + newIndepend);
+			    RMLogger.info("Continue ...");
+
+			} else {
+			    RMLogger.warn("All the independent variables do not pass P-value tests");
+			    JOptionPane.showMessageDialog(null, "All the independent variables do not pass P-value tests!");
+			    return false;
+			}
+		    }
+
+		} else if (callBackCode == RComponent.REPROCESS
+			&& (item instanceof RRstudentComponent || item instanceof RCookComponent || item instanceof RDffitsComponent || item instanceof RHATComponent)) {
+		    System.out.println(" ############################################################ ");
+		    i = 0;
+		} else if (callBackCode == RComponent.SKIP && (item instanceof RGLSComponent)) {
+		    System.out.println(" ############################################################ ");
+		    i = items.size() - 2;
+		} else if (callBackCode == RComponent.ERROR) {
+		    return false;
+		}
+
+	    }// End of for
+
+	    ret = true;
+	} finally {
+	    // the flow owns the graphics device for its whole run: close it on
+	    // every exit path, or a stopped/failed run leaks it to the next one
+	    // (no device open is not an error — the guard keeps dev.off quiet)
+	    RMEngine.execute("if (exists('dev.cur') && dev.cur() > 1) dev.off()", false);
+	    try {
+		Thread.sleep(RComponent.HOLD_MS);
+	    } catch (InterruptedException e) {
+		Thread.currentThread().interrupt();
+	    }
 	}
-	RMAppContext.getRMApp().setAlwaysOnTop(false);
-	ret = true;
+
+	// deal with result graph — GUI-only: a headless run (the probe suite)
+	// has no display and the window machinery would throw past the whole
+	// run; the PNG file itself is still written
+	if (!java.awt.GraphicsEnvironment.isHeadless()) {
+	    RunSession session = RHelper.activeSession();
+	    GraphWindow gw = session != null && session.flow == this
+		    ? GraphWindow.forFlow(session.flowName) : new GraphWindow();
+	    System.out.println("  gw.displayPng(pngFile)   " + gw.displayPng(pngFile));
+	    if (gw.displayPng(pngFile)) {// if any graph output
+		RHelper.CURRENT_OUTPUT_GRAGH_WINDOW = gw;
+		if (session != null && session.flow == this) {
+		    session.graphWindow = gw;
+		}
+	    }
+	    if (RMAppContext.getRMApp() != null) {
+		RMAppContext.getRMApp().setAlwaysOnTop(false);
+	    }
+	}
 	return ret;
+    }
+
+    /** Reports item i of n to the running session (i/n shows in the status chip). */
+    private void reportProgress(int i, int n) {
+	RunSession session = RHelper.activeSession();
+	if (session != null && session.flow == this) {
+	    session.progressText = session.flowName + " (" + i + "/" + n + ")";
+	}
     }
 
     /**

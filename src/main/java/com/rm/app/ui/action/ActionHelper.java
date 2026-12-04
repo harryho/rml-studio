@@ -12,6 +12,7 @@ import javax.swing.JFileChooser;
 import javax.swing.JFrame;
 import javax.swing.JOptionPane;
 import javax.swing.JTree;
+import javax.swing.SwingUtilities;
 import javax.swing.filechooser.FileFilter;
 import javax.swing.tree.DefaultTreeModel;
 
@@ -32,6 +33,7 @@ import com.rm.app.log.RMLogger;
 import com.rm.app.log.SystemLogger;
 import com.rm.app.r.RHelper;
 import com.rm.app.r.RMEngine;
+import com.rm.app.r.RunSession;
 import com.rm.app.ui.RMAppParamDialog;
 import com.rm.app.ui.tool.RMFlowTreeHelper;
 import com.rm.app.ui.tool.RMFlowTreeNode;
@@ -111,7 +113,7 @@ public class ActionHelper {
 				e1.printStackTrace();
 			}
 
-			RHelper.cleanCurrentOutputWindow();
+			RHelper.hideCurrentOutputWindow();
 			try {
 				opened = RMXMLLoader.loadXML(fileName);
 			} catch (Exception e) {
@@ -157,13 +159,78 @@ public class ActionHelper {
 		graph.setGraphLayoutCache(layoutCache);
 		graph.setIsSaved(false);
 		graph.setReferXML(file);
-		RHelper.cleanCurrentOutputWindow();
+		RHelper.hideCurrentOutputWindow();
 	}
 
+	/** Decision codes for ▶ pressed while a session is running. */
+	public static final int RUN_QUEUE = 0;
+	public static final int RUN_STOP_AND_RUN = 1;
+	public static final int RUN_CANCEL = 2;
+
 	public static void doRunAction() {
-		if(RHelper.isRunning){
-			return ;
+		if (RHelper.isRunActive()) {
+			applyRunDecision(decideRunAction());
+			return;
 		}
+		startRun();
+	}
+
+	/**
+	 * The three-way answer to ▶ while a session runs, naming the running
+	 * flow. Swing modal — the probe drives {@link #applyRunDecision}
+	 * directly.
+	 */
+	public static int decideRunAction() {
+		RunSession running = RHelper.activeSession();
+		String name = running == null ? "another flow" : running.flowName;
+		Object[] options = { "Queue this flow", "Stop the running flow and run this one",
+				"Cancel" };
+		return JOptionPane.showOptionDialog(RMAppContext.getRMApp(),
+				"\"" + name + "\" is still running.\nWhat should happen to this flow?",
+				"A research flow is running", JOptionPane.DEFAULT_OPTION,
+				JOptionPane.QUESTION_MESSAGE, null, options, options[0]);
+	}
+
+	/** Applies the ▶-while-running decision (probeable without a display). */
+	public static void applyRunDecision(int decision) {
+		if (decision == RUN_QUEUE) {
+			RMGraph graph = RMAppContext.getGraph();
+			String path = graph.getReferXML();
+			String name = path == null ? "untitled"
+					: path.replace('\\', '/').substring(
+							path.replace('\\', '/').lastIndexOf('/') + 1);
+			RHelper.recordQueued(name, path);
+			RMLogger.info("Recorded \"" + name
+					+ "\" as queued — it will not auto-start in this tranche.");
+		} else if (decision == RUN_STOP_AND_RUN) {
+			RHelper.stopReasearchFlow();
+			// the run must actually leave the engine before this flow starts
+			// — waiting happens off the EDT so the window stays alive
+			Thread waiter = new Thread(new Runnable() {
+				public void run() {
+					long deadline = System.currentTimeMillis() + 10 * 60 * 1000L;
+					while (RHelper.isRunning && System.currentTimeMillis() < deadline) {
+						try {
+							Thread.sleep(500);
+						} catch (InterruptedException e) {
+							return;
+						}
+					}
+					SwingUtilities.invokeLater(new Runnable() {
+						public void run() {
+							startRun();
+						}
+					});
+				}
+			}, "stop-and-run waiter");
+			waiter.setDaemon(true);
+			waiter.start();
+		}
+		// RUN_CANCEL — nothing
+	}
+
+	/** The era ▶ body: validate, then start the run. */
+	private static void startRun() {
 		RMGraph graph = RMAppContext.getGraph();
 		if (graph != null) {
 			saveGraph4Log();
@@ -205,6 +272,22 @@ public class ActionHelper {
 		} else {
 
 		}
+	}
+
+	/**
+	 * The data-cell dialogs need the R engine to list a dataset's variables;
+	 * while a session runs the engine belongs to the run, so the dialogs are
+	 * refused rather than freezing the window behind a locked engine call.
+	 */
+	public static boolean dataDialogAllowed() {
+		return !RHelper.isRunActive();
+	}
+
+	public static void refuseDataDialog() {
+		JOptionPane.showMessageDialog(null,
+				"A research flow is running — the variable list needs the R engine.\n"
+						+ "Wait for the run to finish, then edit this component.",
+				"A research flow is running", JOptionPane.INFORMATION_MESSAGE);
 	}
 
 	public static Component getPermanentFocusOwnerOrParent() {

@@ -24,6 +24,15 @@ public class RMEngine {
 
 	public static RMConsole MAINRCONSOLE = null;
 
+	/**
+	 * Serialises every R round-trip: a running session's worker owns the
+	 * engine, and no EDT-side probe (a variable listing, a device query) may
+	 * interleave with its traffic. The dialogs that would need the engine
+	 * mid-run are refused upstream, so the only contention is the session
+	 * itself.
+	 */
+	private static final Object R_LOCK = new Object();
+
 	public RMEngine() {
 		init();
 	}
@@ -103,18 +112,20 @@ public class RMEngine {
 		// on the same channel, closest to JRI where R's error text hit the
 		// console (lead ruling C, 2026-11-16).
 		StringBuilder echo = new StringBuilder();
-		if (R != null) {
-			try {
-				REXP out = R.eval("capture.output({\n" + cmd + "\n})");
-				String[] lines = (out == null) ? null : out.asStrings();
-				if (lines != null) {
-					for (int i = 0; i < lines.length; i++) {
-						echo.append(lines[i]).append('\n');
+		synchronized (R_LOCK) {
+			if (R != null) {
+				try {
+					REXP out = R.eval("capture.output({\n" + cmd + "\n})");
+					String[] lines = (out == null) ? null : out.asStrings();
+					if (lines != null) {
+						for (int i = 0; i < lines.length; i++) {
+							echo.append(lines[i]).append('\n');
+						}
 					}
+				} catch (Exception e) {
+					echo.append(e.getMessage() == null ? e.toString() : e.getMessage())
+							.append('\n');
 				}
-			} catch (Exception e) {
-				echo.append(e.getMessage() == null ? e.toString() : e.getMessage())
-						.append('\n');
 			}
 		}
 		MAINRCONSOLE.recordCallBackMessge(echo.toString());

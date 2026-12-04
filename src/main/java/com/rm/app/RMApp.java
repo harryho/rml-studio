@@ -265,6 +265,24 @@ public class RMApp extends JFrame implements GraphModelListener, KeyListener,
 		// graph.removeMouseListener(foldingManager);
 	}
 
+	/**
+	 * Re-binds the model-bound listeners after a canvas swap. A swap of the
+	 * layout cache can replace the model; without this, undo and the status
+	 * bar stay registered on the replaced model and go deaf.
+	 */
+	public void swapModelBindings(GraphLayoutCache oldCache, GraphLayoutCache newCache) {
+		GraphModel oldModel = oldCache == null ? null : oldCache.getModel();
+		GraphModel newModel = newCache == null ? null : newCache.getModel();
+		if (oldModel != null && oldModel != newModel) {
+			oldModel.removeUndoableEditListener(undoManager);
+			oldModel.removeGraphModelListener(statusBar);
+		}
+		if (newModel != null) {
+			newModel.addUndoableEditListener(undoManager);
+			newModel.addGraphModelListener(statusBar);
+		}
+	}
+
 	// From GraphSelectionListener Interface
 	public void valueChanged(GraphSelectionEvent e) {
 		// Group Button only Enabled if more than One Cell Selected

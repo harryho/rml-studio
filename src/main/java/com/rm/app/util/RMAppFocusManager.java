@@ -23,6 +23,8 @@ import org.jgraph.event.GraphModelEvent;
 import org.jgraph.event.GraphModelListener;
 import org.jgraph.event.GraphSelectionEvent;
 import org.jgraph.event.GraphSelectionListener;
+import org.jgraph.graph.GraphLayoutCache;
+import org.jgraph.graph.GraphModel;
 
 /**
  * Indirection to dispatch events from the permanent focus owner graph to the
@@ -203,6 +205,30 @@ public class RMAppFocusManager extends Observable implements
 			graph.removeMouseListener(this);
 			graph.removeMouseMotionListener(this);
 			graph.removePropertyChangeListener(this);
+		}
+	}
+
+	/**
+	 * Re-binds the model- and cache-bound listeners after a canvas swap. A
+	 * swap of the layout cache replaces the model without firing the graph
+	 * property change this manager binds on, so the swap calls this directly.
+	 */
+	public void swapModelBindings(GraphLayoutCache oldCache, GraphLayoutCache newCache) {
+		GraphModel oldModel = oldCache == null ? null : oldCache.getModel();
+		GraphModel newModel = newCache == null ? null : newCache.getModel();
+		if (oldModel != null && oldModel != newModel) {
+			oldModel.removeGraphModelListener(this);
+			oldModel.removeUndoableEditListener(this);
+		}
+		if (newModel != null) {
+			newModel.addGraphModelListener(this);
+			newModel.addUndoableEditListener(this);
+		}
+		if (oldCache != null && oldCache != newCache) {
+			oldCache.removeGraphLayoutCacheListener(this);
+		}
+		if (newCache != null) {
+			newCache.addGraphLayoutCacheListener(this);
 		}
 	}
 
