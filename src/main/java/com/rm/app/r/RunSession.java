@@ -25,12 +25,12 @@ public class RunSession {
 
 	public final String flowPath;
 
-	/** The canvas at ▶ (null for a queued entry — captured at start). */
-	public final GraphLayoutCache snapshot;
+	/** The canvas at ▶ (a queued session fills it when its start loads the file). */
+	public volatile GraphLayoutCache snapshot;
 
-	public final boolean snapshotSaved;
+	public volatile boolean snapshotSaved;
 
-	public final String snapshotReferXML;
+	public volatile String snapshotReferXML;
 
 	public volatile State state;
 
@@ -81,6 +81,13 @@ public class RunSession {
 
 	public boolean isRunning() {
 		return state == State.RUNNING;
+	}
+
+	/** A queued session captures its canvas when its start loads the file. */
+	public void fillSnapshot(GraphLayoutCache snapshot, boolean saved, String referXML) {
+		this.snapshot = snapshot;
+		this.snapshotSaved = saved;
+		this.snapshotReferXML = referXML;
 	}
 
 	public boolean isFinished() {

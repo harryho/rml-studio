@@ -14,8 +14,12 @@ import com.rm.app.RMAppContext;
 import com.rm.app.exception.RMException;
 import com.rm.app.graph.Attribute;
 import com.rm.app.graph.RMGraph;
+import com.rm.app.graph.RMCellViewFactory;
 import com.rm.app.graph.RMGraphCell;
+import com.rm.app.graph.RMModel;
 import com.rm.app.log.RMLogger;
+import com.rm.app.log.SystemLogger;
+import com.rm.app.validate.RMFlowValidator;
 import com.rm.app.r.component.data.RDataComponent;
 import com.rm.app.r.component.data.RDataPrepareComponent;
 import com.rm.app.r.component.data.RKerasSplitComponent;
@@ -207,10 +211,20 @@ public class RHelper {
 
     public static boolean runResearchFlow(List flows) throws Exception {
 
-	setRunningStatus();
 	RMGraph runGraph = RMAppContext.getGraph();
-	final RunSession session = new RunSession(flowNameOf(runGraph), runGraph.getReferXML(),
+	RunSession session = new RunSession(flowNameOf(runGraph), runGraph.getReferXML(),
 		runGraph.getGraphLayoutCache(), runGraph.isSaved(), runGraph.getReferXML());
+	return runSession(session, flows);
+    }
+
+    /**
+     * Starts one session's worker. The shared run path for ▶ (the visible
+     * canvas) and for a queued start (a scratch canvas loaded from the
+     * flow's file — the visible canvas keeps showing what the user opened).
+     */
+    private static boolean runSession(final RunSession session, List flows) throws Exception {
+
+	setRunningStatus();
 	SESSIONS.add(session);
 
 	boolean result = false;
@@ -271,6 +285,7 @@ public class RHelper {
 		RMLogger.warn("END");
 		session.finish(result);
 		cleanRunningStatus();
+		scheduleNextQueued();
 		return result;
 	    }
 
@@ -278,6 +293,89 @@ public class RHelper {
 
 	CURRENT_WORKER.start();
 	return result;
+    }
+
+    /**
+     * When the running session ends, the oldest queued flow starts
+     * automatically - off-screen: the file loads onto a scratch canvas, the
+     * visible canvas keeps showing what the user is working on, and the
+     * queued run's snapshot is re-pickable from the runs list.
+     */
+    private static void scheduleNextQueued() {
+	RunSession pick = null;
+	for (RunSession s : SESSIONS) {
+	    if (s.state == RunSession.State.QUEUED && s.flowPath != null) {
+		pick = s;
+		break;
+	    }
+	}
+	if (pick == null) {
+	    return;
+	}
+	final RunSession queued = pick;
+	Thread starter = new Thread(new Runnable() {
+	    public void run() {
+		try {
+		    Thread.sleep(600);
+		} catch (InterruptedException e) {
+		    return;
+		}
+		startQueued(queued);
+	    }
+	}, "queued-pick");
+	starter.setDaemon(true);
+	starter.start();
+    }
+
+    /** Starts a queued session from its file, on a scratch canvas. */
+    public static void startQueued(final RunSession queued) {
+	Thread starter = new Thread(new Runnable() {
+	    public void run() {
+		synchronized (RHelper.class) {
+		    if (isRunActive()) {
+			return; // a run sneaked in between the pick and the start
+		    }
+		    try {
+			Object decoded = com.rm.app.io.RMXMLLoader.readFile(queued.flowPath);
+			if (decoded == null) {
+			    queued.finish(false);
+			    queued.outcome = "file unreadable";
+			    RMLogger.warn("Queued \"" + queued.flowName
+				    + "\" failed - its file did not decode.");
+			    return;
+			}
+			RMGraph scratch = new RMGraph(new RMModel());
+			scratch.getGraphLayoutCache()
+				.setFactory(new RMCellViewFactory());
+			com.rm.app.io.RMXMLLoader.insertDecoded(
+				(org.jgraph.graph.GraphLayoutCache) decoded, scratch);
+			if (!com.rm.app.validate.RMFlowValidator
+				.isValidResearchFlow(scratch)) {
+			    queued.finish(false);
+			    queued.outcome = "invalid flow";
+			    RMLogger.warn("Queued \"" + queued.flowName
+				    + "\" failed validation and was skipped: "
+				    + com.rm.app.validate.RMFlowValidationMessage
+					    .getErrorMessage());
+			    return;
+			}
+			queued.fillSnapshot(scratch.getGraphLayoutCache(), true,
+				queued.flowPath);
+			queued.state = RunSession.State.RUNNING;
+			RMLogger.info("Queued \"" + queued.flowName
+					+ "\" starts now (off-screen).");
+			runSession(queued, RMAppContext.activeRMFlows);
+		    } catch (Exception e) {
+			queued.finish(false);
+			queued.outcome = "start failed";
+			SystemLogger.fileLogger
+				.error("queued start failed: " + queued.flowName, e);
+		    }
+		}
+	    }
+	}, "queued-starter");
+	starter.setDaemon(true);
+	starter.start();
     }
 
     private static void updateRunningChip() {

@@ -205,7 +205,7 @@ public class ActionHelper {
 							path.replace('\\', '/').lastIndexOf('/') + 1);
 			RHelper.recordQueued(name, path);
 			RMLogger.info("Recorded \"" + name
-					+ "\" as queued — it will not auto-start in this tranche.");
+					+ "\" as queued — it starts when the current run ends.");
 		} else if (decision == RUN_STOP_AND_RUN) {
 			RHelper.stopReasearchFlow();
 			// the run must actually leave the engine before this flow starts
