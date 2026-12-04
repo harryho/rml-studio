@@ -15,7 +15,7 @@ import org.rosuda.REngine.Rserve.RConnection;
 import com.rm.app.RMAppContext;
 
 /**
- * Evaluation / diagnostic probes — plan T4 step 4.3, AC-3.
+ * Evaluation / diagnostic probes.
  *
  * <p>Census rows C-37 (r.squared), C-38 (p values), C-39 (cooks.distance),
  * C-40 (dffits), C-41 (hatvalues), C-42 (rstudent), C-43 (shapiro),
@@ -23,14 +23,14 @@ import com.rm.app.RMAppContext;
  * C-47 (sem NFI), C-48 (sem RMSEA) — exactly 12 methods so
  * {@code -Dtest=EvalProbeIT} reports {@code Tests run: 12, Failures: 0}.
  *
- * <p>Every assertion compares against plan.md §Recorded baseline values
+ * <p>Every assertion compares against the recorded baseline values
  * (R 4.3.3, {@code .agents/baseline/rlib}, era pins sem 0.9-21 + car 1.2-9,
  * dataset {@code demo/data/Audit.txt}, formula {@code Finished ~ Delay + Quality}),
  * tolerance 1e-6. Statements are the app's own text run through the
  * {@link RMEngine} facade; values are read back over the live
  * {@link RConnection}.
  *
- * <p><b>P-DW (Verified):</b> {@code durbin.watson()}'s {@code dw} statistic is
+ * <p><b>Verified:</b> {@code durbin.watson()}'s {@code dw} statistic is
  * deterministic (2.43088661, asserted unseeded); its {@code $p} is bootstrap
  * stochastic, so the probe evaluates {@code set.seed(20080420)} immediately
  * before the unseeded {@code durbin.watson(ols)$p} to reproduce 0.16600000.
@@ -96,9 +96,9 @@ class EvalProbeIT {
     }
 
     /**
-     * Build the P-SEM fit once per session using the app's own AC-9 emission:
+     * Build the SEM fit once per session using the app's own emission:
      * {@code library(sem)} + {@code specify.model(file=…)} + positional
-     * {@code sem(mod, S, N, fixed.x)} (plan T4 4.1/4.2).
+     * {@code sem(mod, S, N, fixed.x)}.
      */
     private void ensureSemFit() throws Exception {
         String modVar = RMEngine.R.eval("as.character(exists('semfit'))").asString();
@@ -215,7 +215,7 @@ class EvalProbeIT {
         assertEchoOk(run("load('car')"));
         // deterministic statistic, asserted unseeded
         assertNear(2.43088661, nums("durbin.watson(ols)$dw")[0], "P-DW statistic");
-        // bootstrap p: seed immediately before the unseeded call (plan P-DW row)
+        // bootstrap p: seed immediately before the unseeded call
         assertEchoOk(run("set.seed(20080420)"));
         assertNear(0.16600000, nums("durbin.watson(ols)$p")[0], "P-DW p (seeded)");
     }

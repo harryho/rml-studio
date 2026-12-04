@@ -14,12 +14,13 @@ import org.rosuda.REngine.Rserve.RConnection;
 import com.rm.app.RMAppContext;
 
 /**
- * T3 bridge probe — P-BRIDGE (C-4, C-5, C-9, C-11 machine half) + P-RSERVE (K-3).
+ * The engine-bridge probe: the connection, the console facade, the round-trip, the
+ * recorded OLS baseline, the restart and the exit protocol.
  *
  * <p>One statement at a time through the public {@link RMEngine} static facade against the
  * out-of-process Rserve bridge ({@link RserveManager}); JRI is not reachable and not shipped.
- * The Save-workspace modal half of C-11 runs on the Windows desktop at M1-Windows — the
- * machine half here is the facade's answer path.
+ * The Save-workspace modal runs on the Windows desktop; the machine half here is the
+ * facade's answer path.
  *
  * <p>Requires {@code R_LIBS_USER} to point at a library that contains Rserve 1.8.19.1 (Linux:
  * the recorded baseline rlib; Windows: the user lib filled by {@code setup-r-packages.R}).
@@ -42,9 +43,9 @@ public class BridgeProbeIT {
 	}
 
 	/**
-	 * P-BRIDGE round-trip: {@code rnorm(3)} + the P-OLS statement through the facade —
+	 * Round-trip: {@code rnorm(3)} + the recorded OLS statement through the facade —
 	 * values within 1e-6; the printing statement's output lands non-empty on the
-	 * output-only {@code callBackMessage} channel, the invisible P-OLS assignment
+	 * output-only {@code callBackMessage} channel, the invisible OLS assignment
 	 * returns {@code ""} and is proven by its recorded-baseline values
 	 * (lead ruling C, 2026-11-16).
 	 */
@@ -63,8 +64,8 @@ public class BridgeProbeIT {
 		double back = RMEngine.R.eval("probeX").asDoubles()[0];
 		assertEquals(42.5, back, 1e-6, "P-BRIDGE: value round-trips within 1e-6");
 
-		// --- P-OLS statement through the facade ---
-		// probe-side fixture: the audit frame (P-IMPORT owns the app's own import path)
+		// --- the recorded OLS statement through the facade ---
+		// probe-side fixture: the audit frame (the import probe owns the app's own import path)
 		RMEngine.executeAndWaitReturn(
 				"audit <- read.table('demo/data/Audit.txt', header=TRUE, sep=\"\\t\")",
 				30L, false);
@@ -77,7 +78,7 @@ public class BridgeProbeIT {
 		assertFalse(echoOls.contains("eval failed"),
 				"P-BRIDGE: P-OLS statement bridged clean, echo [" + echoOls + "]");
 
-		// recorded baseline values, within 1e-6 (plan §Recorded baseline values)
+		// recorded baseline values, within 1e-6
 		double r2 = RMEngine.R.eval("summary(ols)$r.squared").asDoubles()[0];
 		assertEquals(0.1014474631, r2, 1e-6, "P-BRIDGE: r.squared");
 		double[] coef = RMEngine.R.eval("coef(ols)").asDoubles();
@@ -87,7 +88,7 @@ public class BridgeProbeIT {
 		assertEquals(-0.02982267, coef[2], 1e-6, "P-BRIDGE: coef[3]");
 	}
 
-	/** P-RSERVE (K-3): live RConnection + non-empty server version + clean {@code shutdown()}. */
+	/** The restart: a live RConnection + non-empty server version + clean {@code shutdown()}. */
 	@Test
 	void connectsToRserve() throws Exception {
 		RConnection c = RMEngine.R;
@@ -107,7 +108,7 @@ public class BridgeProbeIT {
 	}
 
 	/**
-	 * P-BRIDGE exit-protocol (C-11 machine half): the Save-workspace answer path returns
+	 * Exit protocol: the Save-workspace answer path returns
 	 * cleanly. Headless (surefire) the modal is impossible, so the facade answers "don't
 	 * save"; the modal itself is the Windows-desktop walkthrough half (deferred to M1-Windows).
 	 */
@@ -121,7 +122,7 @@ public class BridgeProbeIT {
 	}
 
 	/**
-	 * P-SMOKE (C-4, K-10, K-15 M1 half): {@link RMEngineStarter#construct()} emits the
+	 * Startup stdout contract: {@link RMEngineStarter#construct()} emits the
 	 * three declared diagnostic lines to stdout, in order. The probe swaps in its own
 	 * stream, runs the real starter, and restores — observed-then-frozen per N5.
 	 */

@@ -145,7 +145,7 @@ public class StartupHelper {
 		RMAppContext.R_VERSION = rversion;
 		// R2.7 or R2.8 is found
 		String rpath = rinfo[1];
-		// GUI-path diagnostic (P-SMOKE channel): fileLogger has no runtime
+		// GUI-path diagnostic (stdout channel): fileLogger has no runtime
 		// appender, so every branch below was invisible when the desktop app
 		// failed to start its bridge (lead 2026-11-17)
 		System.out.println("startup: R " + rversion + " at " + rpath);
@@ -176,7 +176,7 @@ public class StartupHelper {
 					System.out.println("startup: <rhome>/bin NOT on PATH; portable resolution");
 					RDetecter.setR2SystemPath();
 
-					// portable T2: the Rserve bridge is out-of-process and resolves
+					// portable root: the Rserve bridge is out-of-process and resolves
 					// R_HOME itself, so <R_HOME>/bin missing from PATH no longer
 					// blocks startup (the old "restart to pick up the PATH edit"
 					// modal only existed for the JRI-era setx mutation).

@@ -20,22 +20,22 @@ import com.rm.app.r.component.data.RDataImportComponent;
 import com.rm.app.r.flow.RFlowProperties;
 
 /**
- * Import probe — plan §Verification P-IMPORT (exactly 1 method so
+ * Import probe (exactly 1 method so
  * {@code -Dtest=ImportProbeIT} reports {@code Tests run: 1, Failures: 0}).
  *
  * <p>Builds the app's own {@link RDataImportComponent} over
  * {@code demo/data/Audit.txt} with the same {@code ATTR_DATA_MODEL_*} keys the
  * import dialog writes ({@code RMImportDataDialogBuilder}), runs
  * {@code validation()} + the component's own {@code getRCommand} statement
- * through the {@link RMEngine} facade, and asserts the plan's recorded
+ * through the {@link RMEngine} facade, and asserts the recorded
  * baseline: dims {@code 40 x 5}, first row {@code 62 0 0 3 1}, every column
  * numeric.
  *
- * <p><b>Documented deviation (do not edit plan.md):</b> plan row P-IMPORT
+ * <p><b>Documented deviation:</b> the earlier record
  * records the statement as {@code read.table(...)}, but the component emits
  * its own {@code read.csv('...', header=TRUE, row.names=NULL, sep='\t')} —
  * for this tab-separated headered file the two load identically, and the
- * probe pins the app's real statement path rather than the plan's shorthand.
+ * probe pins the app's real statement path rather than the shorthand.
  */
 @DisplayName("Import probe — plan P-IMPORT")
 class ImportProbeIT {

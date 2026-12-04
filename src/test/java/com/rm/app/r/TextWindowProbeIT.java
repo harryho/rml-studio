@@ -23,7 +23,7 @@ import com.rm.app.r.flow.RFlowProperties;
 import com.rm.app.r.flow.output.TextWindow;
 
 /**
- * P-TEXTWIN — plan T6 (C-57/C-58 machine halves), 1 method so
+ * Text-window probe, 1 method so
  * {@code -Dtest=TextWindowProbeIT} reports {@code Tests run: 1, Failures: 0}.
  *
  * <p>Two halves in one method: (a) the explanation component's statement loop
@@ -37,7 +37,7 @@ import com.rm.app.r.flow.output.TextWindow;
  *
  * <p>The component loop runs the full MR statement set (SUM_SETTER, SIG,
  * POWER, COEF_TABLE, COEF_STATE, PLOT_RES_VS_FIT) through the facade — same
- * fixture as ExplainProbeIT / plan 217 ({@code ols}/{@code sm}); the plot
+ * fixture as ExplainProbeIT ({@code ols}/{@code sm}); the plot
  * device is flushed with {@code dev.off()} afterwards, mirroring
  * {@code RFlow.executeFlow}'s post-loop close.
  */
