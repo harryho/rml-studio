@@ -117,6 +117,10 @@ public class ActionHelper {
 			try {
 				opened = RMXMLLoader.loadXML(fileName);
 			} catch (Exception e) {
+				// the stack must reach the file log — stderr is hidden under
+				// the jpackage launcher and a failed open was undebuggable
+				SystemLogger.fileLogger.error("open exception for " + fileName, e);
+				e.printStackTrace();
 				File file = new File(fileName);
 				// if the file is empty, then ignore exception,otherwise alert
 				// message

@@ -40,7 +40,6 @@ import org.jgraph.event.GraphSelectionEvent;
 import org.jgraph.event.GraphSelectionListener;
 import org.jgraph.graph.GraphLayoutCache;
 import org.jgraph.graph.GraphModel;
-import org.jgraph.graph.GraphUndoManager;
 
 import com.rm.app.graph.RMGraph;
 import com.rm.app.graph.RMGraphCell;
@@ -57,7 +56,6 @@ import com.rm.app.ui.action.RMAppFileAction;
 import com.rm.app.ui.action.RMAppHelpMenuAction;
 import com.rm.app.ui.action.RMAppRMAction;
 import com.rm.app.ui.action.RMAppWindowMenuAction;
-import com.rm.app.ui.action.StatusBarGraphListener;
 import com.rm.app.ui.tool.RMAppDocumentBuilder;
 import com.rm.app.ui.tool.RMAppKit;
 import com.rm.app.util.RMAppFocusManager;
@@ -86,8 +84,6 @@ public class RMApp extends JFrame implements GraphModelListener, KeyListener,
 	// JGraph instance
 	protected RMGraph graph;
 
-	// Undo Manager
-	protected GraphUndoManager undoManager;
 
 	// Actions which Change State
 	protected Action undo, redo, remove, group, ungroup, tofront, toback, cut,
@@ -96,8 +92,6 @@ public class RMApp extends JFrame implements GraphModelListener, KeyListener,
 	// cell count that gets put in cell label
 	protected int cellCount = 0;
 
-	// Status Bar
-	protected StatusBarGraphListener statusBar;
 
 	static {
 
@@ -246,41 +240,21 @@ public class RMApp extends JFrame implements GraphModelListener, KeyListener,
 	protected void installListeners(JGraph graph) {
 		// Add Listeners to Graph
 		//
-		// Register UndoManager with the Model
-		graph.getModel().addUndoableEditListener(undoManager);
-		// Update ToolBar based on Selection Changes
+		// The model-bound undo and status listeners live on the diagram pane
+		// (its own undo manager and scale hooks); this class registers no
+		// model listener of its own - the era fields here were never assigned
+		// and their null registration detonated the first edit after a swap
 		graph.getSelectionModel().addGraphSelectionListener(
 				(GraphSelectionListener) this);
 		// Listen for Delete Keystroke when the Graph has Focus
 		graph.addKeyListener(this);
-		graph.getModel().addGraphModelListener(statusBar);
 	}
 
 	protected void uninstallListeners(JGraph graph) {
-		graph.getModel().removeUndoableEditListener(undoManager);
 		graph.getSelectionModel().removeGraphSelectionListener(
 				(GraphSelectionListener) this);
 		graph.removeKeyListener(this);
-		graph.getModel().removeGraphModelListener(statusBar);
 		// graph.removeMouseListener(foldingManager);
-	}
-
-	/**
-	 * Re-binds the model-bound listeners after a canvas swap. A swap of the
-	 * layout cache can replace the model; without this, undo and the status
-	 * bar stay registered on the replaced model and go deaf.
-	 */
-	public void swapModelBindings(GraphLayoutCache oldCache, GraphLayoutCache newCache) {
-		GraphModel oldModel = oldCache == null ? null : oldCache.getModel();
-		GraphModel newModel = newCache == null ? null : newCache.getModel();
-		if (oldModel != null && oldModel != newModel) {
-			oldModel.removeUndoableEditListener(undoManager);
-			oldModel.removeGraphModelListener(statusBar);
-		}
-		if (newModel != null) {
-			newModel.addUndoableEditListener(undoManager);
-			newModel.addGraphModelListener(statusBar);
-		}
 	}
 
 	// From GraphSelectionListener Interface

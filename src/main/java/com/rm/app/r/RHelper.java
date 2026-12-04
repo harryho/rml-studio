@@ -9,7 +9,6 @@ import java.util.regex.Pattern;
 
 import javax.swing.SwingUtilities;
 
-import com.rm.app.RMApp;
 import com.rm.app.RMAppConst;
 import com.rm.app.RMAppContext;
 import com.rm.app.exception.RMException;
@@ -153,9 +152,6 @@ public class RHelper {
 	org.jgraph.graph.GraphModel newModel = graph.getModel();
 	if (newModel == oldModel)
 	    return;
-	RMApp app = RMAppContext.getRMApp();
-	if (app != null)
-	    app.swapModelBindings(oldCache, newCache);
 	Object pane = RMAppContext.get(RMAppConst.RM_RESEARCH_FLOW_PANE);
 	if (pane instanceof com.rm.app.ui.RMAppDiagramPane)
 	    ((com.rm.app.ui.RMAppDiagramPane) pane).swapModelBindings(oldCache, newCache);

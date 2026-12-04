@@ -41,7 +41,12 @@ public class RMXMLLoader {
 	public static boolean loadXML(String fileName) throws Exception {
 		// try {
 		Object file = readFile(fileName);
-		if (file != null) {
+		if (file == null) {
+			// the decoder swallows its exceptions into a listener that says
+			// nothing; a silent null here once cost a GUI gate — surface it
+			RMLogger.warn("flow decode produced nothing for " + fileName
+					+ " — the decoder's exception (if any) was logged above");
+		} else {
 			// the swap goes through the one helper so the model-bound
 			// listeners re-bind — the decoded cache carries its own model,
 			// and a plain setGraphLayoutCache would leave undo, the status
@@ -163,7 +168,8 @@ System.out.println("open.... "+cell.getKey());
 			}
 
 			RMAppContext.getGraph().getGraphLayoutCache().insert(cells);
-		
+
+			RMLogger.info("loadXML ok: file decoded, " + i + " cells inserted");
 			return true;
 		}
 
@@ -192,7 +198,8 @@ System.out.println("open.... "+cell.getKey());
 	}
 
 	public static Object readObject(InputStream in) throws Exception {
-		XMLDecoder dec = new XMLDecoder(in);
+		XMLDecoder dec = new XMLDecoder(in, null, e -> RMLogger
+				.warn("flow decode exception: " + e));
 		Object obj = null;
 		if (dec != null) {
 			obj = dec.readObject();
