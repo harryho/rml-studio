@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import javax.swing.JOptionPane;
+import javax.swing.SwingUtilities;
 
 import com.rm.app.RMAppContext;
 import com.rm.app.exception.RMException;
@@ -140,23 +141,30 @@ public class RFlow {
 	    }
 	}
 
-	// deal with result graph — GUI-only: a headless run (the probe suite)
-	// has no display and the window machinery would throw past the whole
-	// run; the PNG file itself is still written
+	// deal with result graph — the whole tail is Swing state, so it runs on
+	// the EDT: a window shown off the EDT wedged the screen mid-session.
+	// A headless run (the probe suite) has no display and skips it; the PNG
+	// file itself is still written
 	if (!java.awt.GraphicsEnvironment.isHeadless()) {
-	    RunSession session = RHelper.activeSession();
-	    GraphWindow gw = session != null && session.flow == this
-		    ? GraphWindow.forFlow(session.flowName) : new GraphWindow();
-	    System.out.println("  gw.displayPng(pngFile)   " + gw.displayPng(pngFile));
-	    if (gw.displayPng(pngFile)) {// if any graph output
-		RHelper.CURRENT_OUTPUT_GRAGH_WINDOW = gw;
-		if (session != null && session.flow == this) {
-		    session.graphWindow = gw;
+	    final String png = pngFile;
+	    final RunSession current = RHelper.activeSession();
+	    final boolean mine = current != null && current.flow == this;
+	    SwingUtilities.invokeLater(new Runnable() {
+		public void run() {
+		    GraphWindow gw = mine
+			    ? GraphWindow.forFlow(current.flowName) : new GraphWindow();
+		    System.out.println("  gw.displayPng(pngFile)   " + gw.displayPng(png));
+		    if (gw.displayPng(png)) {// if any graph output
+			RHelper.CURRENT_OUTPUT_GRAGH_WINDOW = gw;
+			if (mine) {
+			    current.graphWindow = gw;
+			}
+		    }
+		    if (RMAppContext.getRMApp() != null) {
+			RMAppContext.getRMApp().setAlwaysOnTop(false);
+		    }
 		}
-	    }
-	    if (RMAppContext.getRMApp() != null) {
-		RMAppContext.getRMApp().setAlwaysOnTop(false);
-	    }
+	    });
 	}
 	return ret;
     }

@@ -252,10 +252,18 @@ public class RHelper {
 		}
 		if (result) {
 		    RMLogger.warn("Research flow launch successfully!");
-		    if (tw != null) {
-			tw.display();
-			CURRENT_OUTPUT_TEXT_WINDOW = tw;
-		    }
+		    // the display windows are Swing state: created and shown on
+		    // the EDT — off-EDT window showing wedged the screen mid-run
+		    final TextWindow textWindow = tw;
+		    final boolean success = result;
+		    SwingUtilities.invokeLater(new Runnable() {
+			public void run() {
+			    if (textWindow != null && success) {
+				textWindow.display();
+				CURRENT_OUTPUT_TEXT_WINDOW = textWindow;
+			    }
+			}
+		    });
 		} else {
 		    RMLogger.warn("Research flow launch unsuccessfully!");
 		}

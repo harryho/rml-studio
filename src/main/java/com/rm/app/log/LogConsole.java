@@ -55,20 +55,31 @@ public class LogConsole extends JScrollPane implements Logger {
 	}
 
 	private void writeToConsole(Object msg, SimpleAttributeSet set) {
-		
-		checkSizeOfPool();
-		Document doc = textPane.getStyledDocument();
-		int length = doc.getLength();
-		try {
-			if (length > 0) {
-				doc.insertString(length, "\n" + getTime() + "  " + msg, set);
-			} else {
-				doc.insertString(length, "" + getTime() + "  " + msg, set);
+		// the document is Swing state: the run's worker thread logs too, and
+		// an off-EDT insert wedged the pane mid-session (the log froze while
+		// the run went on) — every mutation lands on the EDT
+		final String line = getTime() + "  " + msg;
+		Runnable insert = new Runnable() {
+			public void run() {
+				checkSizeOfPool();
+				Document doc = textPane.getStyledDocument();
+				int length = doc.getLength();
+				try {
+					if (length > 0) {
+						doc.insertString(length, "\n" + line, set);
+					} else {
+						doc.insertString(length, "" + line, set);
+					}
+					textPane.setCaretPosition(length);
+				} catch (BadLocationException e) {
+					e.printStackTrace();
+				}
 			}
-			textPane.setCaretPosition(length);
-
-		} catch (BadLocationException e) {
-			e.printStackTrace();
+		};
+		if (javax.swing.SwingUtilities.isEventDispatchThread()) {
+			insert.run();
+		} else {
+			javax.swing.SwingUtilities.invokeLater(insert);
 		}
 	}
 
