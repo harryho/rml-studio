@@ -80,7 +80,7 @@ public final class RserveManager {
     }
 
     /** scan "<lib>/Rserve/libs/Rserve" for each .libPaths() entry (incl. R_LIBS_USER — the setup
-     *  script installs there); return first existing. The list is ':'-joined (plan Appendix B);
+     *  script installs there); return first existing. The list is ':'-joined;
      *  a colon at index 1 is a Windows drive letter, every other one is a separator.
      *  Layouts probed: Linux/macOS "libs/Rserve[.exe]" AND Windows R 4.2+ "libs/x64/Rserve.exe"
      *  (live observation: scoop R 4.6.2 site-library installs only the x64 layout —

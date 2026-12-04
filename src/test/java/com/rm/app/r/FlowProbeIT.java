@@ -41,17 +41,15 @@ import com.rm.app.r.flow.RFlowProperties;
 import com.rm.app.validate.RMFlowValidator;
 
 /**
- * Plan T6 probe rows P-VALIDATE (validatesResearchFlows) and P-FLOWRUN
- * (flowRunMatchesOlsBaseline), notes/plan.md 256-259.
+ * Two probes: {@code validatesResearchFlows} and
+ * {@code flowRunMatchesOlsBaseline}.
  *
  * <p>Fixture (lead ruling 2026-11-16): a SYNTHETIC GUI-equivalent flow — no
  * era-file load. The as-shipped {@code Test/*.rmls} files never trigger
  * {@code RMApp}'s static bundle registration in the probe JVM, so
  * {@code RMXMLLoader.loadXML} NPEs at RMXMLLoader.java:92 (F1, confirmed by
- * live observation, P8 candidate record
- * {@code notes/records/era-flow-load-p8-candidate-2026-11-16.md} committed
- * {@code 247a852}); the plan's era-file text for these two rows is superseded
- * by that ruling. The fixture instead constructs exactly what the GUI
+ * live observation, record committed {@code 247a852}); that ruling supersedes
+ * the era-file fixture text. The fixture instead constructs exactly what the GUI
  * dialogs + drag-connect produce:
  * dataModel.importData → equation.mr → estimation.ols → evaluation.pvalue →
  * evaluation.rsquare → explanation.std, cells with child DefaultPorts, edges
@@ -62,21 +60,21 @@ import com.rm.app.validate.RMFlowValidator;
  * edit): data cell ATTR_DATA_MODEL_TYPE=Raw data / LOCATION=demo/data/Audit.txt /
  * DATA_NAME=audit / SEPERATION= the two-char escape text {@code \t}; equation
  * cell DEPENDENT=[Finished], INDEPENDENT=[Delay, Quality] as {@link Attribute}s
- * holding {@code List}. P-OLS numbers stay binding (plan 217).
+ * holding {@code List}. The recorded OLS numbers stay binding.
  *
  * <p>Evaluation gates (documented GUI-equivalent user config — no dialog in
  * the tree sets ATTR_EVALUATION_LOG_FUNCTION, era files carry no dataMap, so
  * the fixture chooses the expressions): pvalue {@code >0.04} — the era-default
  * {@code >0.05} would REPROCESS on Delay (p = 0.04948500 < 0.05, computed on
- * the real data), drop Delay and destroy the P-OLS binding; rsquare
+ * the real data), drop Delay and destroy the OLS binding; rsquare
  * {@code >=0.05} — RRSquareComponent evaluates
- * {@code summary(r)[["adj.r.squared"]]} = 0.05287706 for the P-OLS model
+ * {@code summary(r)[["adj.r.squared"]]} = 0.05287706 for the OLS model
  * (adj, not r.squared: r.squared = 0.10144746 but adj.r.squared = 0.05287706
  * at n=40, k=2), so a {@code >=0.1} gate would legitimately ERROR the flow —
  * the fixture's user config must pass against the value the component
  * actually reads.
  *
- * <p>Driver design (plan P-FLOWRUN): a MANUAL component driver that mirrors
+ * <p>Driver design: a MANUAL component driver that mirrors
  * {@code RFlow.executeFlow} item-by-item but never calls it — executeFlow's
  * tail builds a {@code GraphWindow} (HeadlessException), touches
  * {@code RMAppContext.getRMApp()} (NPE headless) and can raise a modal
@@ -115,7 +113,7 @@ class FlowProbeIT {
                 .setFactory(new RMCellViewFactory());
     }
 
-    // ---------------------------------------------------------- P-VALIDATE --
+    // ------------------------------------------------------------ validate --
 
     @Test
     @DisplayName("P-VALIDATE — GUI-equivalent flow validates")
@@ -131,7 +129,7 @@ class FlowProbeIT {
                 + RMAppContext.activeRMFlows.size());
     }
 
-    // ----------------------------------------------------------- P-FLOWRUN --
+    // --------------------------------------------------------------- run --
 
     @Test
     @DisplayName("P-FLOWRUN — synthetic flow runs to the P-OLS baseline")
@@ -161,13 +159,13 @@ class FlowProbeIT {
         // GraphWindow/setAlwaysOnTop tail is the declared E2 headless block.
         RMEngine.executeAndWaitReturn("dev.off()", 60, false);
 
-        // --- P-OLS readback against the recorded baseline (plan 217), 1e-6.
+        // --- OLS readback against the recorded baseline, 1e-6.
         // Era-faithful statement bindings observed live: SUM_SETTER writes plain
         // `sm` <- summary(<summaryParam>) (target name hardcoded in the era
         // statement class, NOT <summaryResultVar>), and statements referencing
         // `ols` (COEF_STATE vr, POWER, PLOT source) error harmlessly in the
         // synthetic fixture — their echo text lands in the TextWindow buffer
-        // and the flow completes. The P-OLS binding is therefore read off the
+        // and the flow completes. The OLS binding is therefore read off the
         // lm object itself, which the MR component wrote to <summaryParam>.
         String lmVar = props.getSummaryParam();
         assertNotNull(lmVar, "summary param after the run");

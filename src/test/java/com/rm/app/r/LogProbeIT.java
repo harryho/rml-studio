@@ -15,7 +15,7 @@ import org.junit.jupiter.api.Test;
 import com.rm.app.log.SystemLogger;
 
 /**
- * P-LOG — plan T6 (K-12, rev-4 M2-corrected), 1 method so
+ * Log probe, 1 method so
  * {@code -Dtest=LogProbeIT} reports {@code Tests run: 1, Failures: 0}.
  *
  * <p>Proves the reload4j drop-in works end-to-end: the probe writes a

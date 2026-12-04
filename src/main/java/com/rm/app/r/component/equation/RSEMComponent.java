@@ -104,7 +104,7 @@ public class RSEMComponent implements REQComponent {
 
 	sb.append("\n");
 
-	// AC-9 (plan T4 4.1): sem 0.9-21 specify.model(file) scans the RAM spec from disk
+	// sem 0.9-21's specify.model(file) scans the RAM spec from disk
 	String specPath = (RMAppContext.cachePath != null ? RMAppContext.cachePath : ".")
 			+ "sem-spec-" + System.currentTimeMillis() + ".txt";
 	try {

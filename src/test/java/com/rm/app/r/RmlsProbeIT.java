@@ -131,8 +131,8 @@ class RmlsProbeIT {
     // ------------------------------------------------------------ helper --
 
     /**
-     * The full plan contract on one era file: copy it, strip the display-only
-     * icon attributes (the recorded P8 NPE source), decode through the product
+     * The full round-trip on one era file: copy it, strip the display-only
+     * icon attributes (the recorded NPE source), decode through the product
      * loader, re-encode through the product saver, decode the re-encoded file
      * into a fresh context, and assert the cells/keys/edges are equal across
      * the round trip.

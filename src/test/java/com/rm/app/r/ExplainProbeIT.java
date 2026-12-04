@@ -28,22 +28,22 @@ import com.rm.app.r.component.explanation.statement.RExResVsFitPlotStatement;
 import com.rm.app.r.flow.RFlowProperties;
 
 /**
- * Explanation-layer probes — plan T6 (C-50–C-56), 6 methods so
+ * Explanation-layer probes, 6 methods so
  * {@code -Dtest=ExplainProbeIT} reports {@code Tests run: 6, Failures: 0}:
- * P-EXPLAIN-COEF (11 values), P-EXPLAIN-CALL (call text), P-EXPLAIN-TABLE
- * (3×4 dim + values), P-EXPLAIN-POWER ({@code 5}), P-EXPLAIN-NFI/RMSEA
- * (displays {@code ""} per pinned NA baselines, one method), P-PLOT (png
+ * coefficients (11 values), call text, table
+ * (3×4 dim + values), power ({@code 5}), NFI/RMSEA
+ * (displays {@code ""} per pinned NA baselines, one method), plot (png
  * exists, size > 0, first 4 bytes {@code 89 50 4E 47}).
  *
  * <p>Each test drives the app's OWN statement objects
  * ({@code getRCommand} → facade → {@code formatDisplay}) — the exact text the
  * product's {@code RSTDExComponent} loop would emit, without the JFrame tail.
- * The fixture is the plan's recorded baseline model (plan 217):
+ * The fixture is the recorded baseline model:
  * {@code ols <- lm(Finished ~ Delay + Quality, data=audit)} +
  * {@code sm <- summary(ols)}, statement params fixed to {@code ols}/{@code sm}
  * (the product's {@code RFlowProperties} would carry them per run).
  *
- * <p>All numbers are plan §Recorded baseline values (R 4.3.3,
+ * <p>All numbers are recorded baseline values (R 4.3.3,
  * {@code .agents/baseline/rlib}, era pins), tolerance 1e-6 (1e-9 where the
  * statement itself rounds to 2 digits).
  */
@@ -83,7 +83,7 @@ class ExplainProbeIT {
         props.setPngFile("target/explain-probe-resvsfit.png");
     }
 
-    // ------------------------------------------------------- P-EXPLAIN-COEF --
+    // --------------------------------------------------------- coefficients --
 
     @Test
     @DisplayName("P-EXPLAIN-COEF — vr[2:length(vr)] yields the rounded coefficients")
@@ -118,7 +118,7 @@ class ExplainProbeIT {
         System.out.println("P-EXPLAIN-COEF ok: " + Arrays.toString(vr));
     }
 
-    // -------------------------------------------------------- P-EXPLAIN-CALL --
+    // ---------------------------------------------------------------- call --
 
     @Test
     @DisplayName("P-EXPLAIN-CALL — <param>$call renders the lm call text")
@@ -138,7 +138,7 @@ class ExplainProbeIT {
         System.out.println("P-EXPLAIN-CALL ok: " + flat.trim());
     }
 
-    // ------------------------------------------------------- P-EXPLAIN-TABLE --
+    // --------------------------------------------------------------- table --
 
     @Test
     @DisplayName("P-EXPLAIN-TABLE — <resultVar>$coef is the 3x4 matrix")
@@ -169,7 +169,7 @@ class ExplainProbeIT {
         System.out.println("P-EXPLAIN-TABLE ok: dim=" + dim[0] + "x" + dim[1]);
     }
 
-    // ------------------------------------------------------- P-EXPLAIN-POWER --
+    // --------------------------------------------------------------- power --
 
     @Test
     @DisplayName("P-EXPLAIN-POWER — round(adj.r.squared,2)*100 is 5")
@@ -191,7 +191,7 @@ class ExplainProbeIT {
         System.out.println("P-EXPLAIN-POWER ok: " + power[0]);
     }
 
-    // ------------------------------------------- P-EXPLAIN-NFI/RMSEA (one row) --
+    // --------------------------------------------------- NFI/RMSEA (one row) --
 
     @Test
     @DisplayName("P-EXPLAIN-NFI/RMSEA — NA callbacks format to empty displays")
@@ -223,7 +223,7 @@ class ExplainProbeIT {
         System.out.println("P-EXPLAIN-NFI/RMSEA ok: both displays \"\"");
     }
 
-    // ------------------------------------------------------------- P-PLOT --
+    // ---------------------------------------------------------------- plot --
 
     @Test
     @DisplayName("P-PLOT — ResVsFit statement writes a valid png headlessly")
@@ -290,7 +290,7 @@ class ExplainProbeIT {
     }
 
     /**
-     * P-SEM fit via the app's own AC-9 emission (same fixture as
+     * The SEM fit via the app's own emission (same fixture as
      * EvalProbeIT): {@code library(sem)} + {@code specify.model(file=…)} +
      * positional {@code sem(mod, S, N, fixed.x)}.
      */

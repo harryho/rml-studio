@@ -8,7 +8,7 @@ import java.io.InputStreamReader;
 import com.rm.app.log.SystemLogger;
 import com.rm.app.util.LogicUtil;
 
-/** Portable R detection (plan T2): the win32 registry chain is gone, R_HOME comes from
+/** Portable R detection: the win32 registry chain is gone, R_HOME comes from
  * the environment, then <code>R RHOME</code>, then the Windows default install paths. */
 public class RDetecter {
 

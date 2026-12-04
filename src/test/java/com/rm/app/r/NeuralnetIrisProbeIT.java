@@ -42,8 +42,8 @@ import com.rm.app.validate.RMFlowValidator;
  *
  * <p>The flow: import(demo/data/iris.csv) → split(70/30, seed 42) →
  * model.neuralnet → evaluation.accuracy(>0.9 gate) → explanation.model. The
- * split, the accuracy threshold and the explanation are the components T1
- * and T9 built; only the model is new.
+ * split, the accuracy threshold and the explanation reuse the built
+ * components; only the model is new.
  */
 class NeuralnetIrisProbeIT {
 
