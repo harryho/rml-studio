@@ -77,14 +77,19 @@ tasklist /fi "IMAGENAME eq RMLStudio.exe" 2>nul | findstr /i "RMLStudio.exe" >nu
     echo [build-win] RMLStudio.exe is running - close the app and retry.
     exit /b 1
 )
-tasklist /FI "IMAGENAME eq RMLStudio.exe" 2>nul | find /I "RMLStudio.exe" >nul
-if not errorlevel 1 (
+rem a studio runs as RMLStudio.exe (the image launcher) or as java.exe
+rem holding the app jar (the console launcher) - catch both shapes
+set "STUDIO_RUNNING=0"
+tasklist /FI "IMAGENAME eq RMLStudio.exe" 2>nul | find /I "RMLStudio.exe" >nul && set "STUDIO_RUNNING=1"
+powershell -NoProfile -Command "if (Get-CimInstance Win32_Process -Filter \"Name='java.exe'\" | Where-Object { $_.CommandLine -like '*rmls-1.0.0-win.jar*' }) { exit 0 } else { exit 1 }" >nul 2>&1 && set "STUDIO_RUNNING=1"
+if "%STUDIO_RUNNING%"=="1" (
     choice /C YN /N /T 20 /D Y /M "A studio is running - close it and rebuild? [Y/n (20s auto-yes)]"
     if errorlevel 2 (
         echo [build-win] kept the running studio - rebuild cancelled.
         exit /b 1
     )
     taskkill /f /im RMLStudio.exe >nul 2>&1
+    powershell -NoProfile -Command "Get-CimInstance Win32_Process -Filter \"Name='java.exe'\" | Where-Object { $_.CommandLine -like '*rmls-1.0.0-win.jar*' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force }" >nul 2>&1
     timeout /t 2 /nobreak >nul
 )
 if exist dist\RMLStudio rmdir /s /q dist\RMLStudio
