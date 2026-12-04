@@ -83,9 +83,16 @@ public class RMAppMainPanel {
 	JPanel rightPane = new JPanel();
 	RMAppContext.set(RMAppConst.RM_RIGHT_PANE, rightPane);
 	rightPane.setLayout(new BorderLayout());
-	rightPane.add(scrollPane, BorderLayout.CENTER);
-	
-	rightPane.add(rightTabbedPane, BorderLayout.SOUTH);
+	// the canvas and the log pane share a draggable divider - the log pane
+	// needs room during a run and a fixed 120px south slot starved it
+	JSplitPane logSplit = new JSplitPane(JSplitPane.VERTICAL_SPLIT, scrollPane,
+			rightTabbedPane);
+	logSplit.setResizeWeight(0.72);
+	logSplit.setContinuousLayout(true);
+	logSplit.setOneTouchExpandable(true);
+	logSplit.setBorder(BorderFactory.createEmptyBorder());
+
+	rightPane.add(logSplit, BorderLayout.CENTER);
 	
 	
 	JToolBar toolBar = (JToolBar) RMAppContext.get(RMAppConst.RM_TOOLBAR);
