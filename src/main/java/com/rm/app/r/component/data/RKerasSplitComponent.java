@@ -74,9 +74,8 @@ public class RKerasSplitComponent implements RDataComponent {
 			seed = "42";
 		}
 		if (python == null || "".equals(python = python.trim())) {
-			// the accepted backend pairing (environment pins ledger): the TF
-			// virtual environment keras3/reticulate must load before
-			// library(keras3) runs
+			// the accepted backend pairing: the TF virtual environment
+			// keras3/reticulate must load before library(keras3) runs
 			python = "C:/Users/harry/scoop/persist/tfenv/Scripts/python.exe";
 		}
 		return true;

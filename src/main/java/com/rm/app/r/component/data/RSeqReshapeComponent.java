@@ -74,8 +74,8 @@ public class RSeqReshapeComponent implements RDataComponent {
 			classes = "6";
 		}
 		if (python == null || "".equals(python = python.trim())) {
-			// the accepted backend pairing (environment pins ledger): the TF
-			// virtual environment must load before keras3 does
+			// the accepted backend pairing: the TF virtual environment
+			// must load before keras3 does
 			python = "C:/Users/harry/scoop/persist/tfenv/Scripts/python.exe";
 		}
 		return true;
