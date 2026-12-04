@@ -7,6 +7,13 @@ setlocal
 cd /d "%~dp0.."
 
 if not defined JAVA_HOME if exist "%USERPROFILE%\scoop\apps\temurin25-jdk\current\bin\java.exe" set "JAVA_HOME=%USERPROFILE%\scoop\apps\temurin25-jdk\current"
+REM a preset JAVA_HOME that is not JDK 25 (a developer shell pointing at an
+REM older runtime) falls back to the known Temurin 25 instead of refusing
+if defined JAVA_HOME "%JAVA_HOME%\bin\java" -version 2>&1 | findstr /c:"25." >nul
+if errorlevel 1 if exist "%USERPROFILE%\scoop\apps\temurin25-jdk\current\bin\java.exe" (
+    echo [build-win] JAVA_HOME is not JDK 25 - falling back to the scoop Temurin 25.
+    set "JAVA_HOME=%USERPROFILE%\scoop\apps\temurin25-jdk\current"
+)
 if not defined JAVA_HOME (
     echo [build-win] JAVA_HOME is not set - point it at a JDK 25 install ^(Temurin recommended^).
     exit /b 1
