@@ -126,6 +126,29 @@ public class RDataHelper {
 			dataCom = new RDataImportComponent(dataCell.getKey(), dataCell
 					.getDataMap());
 
+		} else if (RDataComponent.TYPE_DATA_MODEL_SEQRESHAPE.equals(dataCell.getKey())) {
+			// the window files are read from the folder the cell points at
+			dataCom = new RSeqReshapeComponent(dataCell.getKey(),
+					dataCell.getParaStringValue(RSeqReshapeComponent.ATTR_SR_ROOT),
+					dataCell.getParaStringValue(RSeqReshapeComponent.ATTR_SR_WINDOW),
+					dataCell.getParaStringValue(RSeqReshapeComponent.ATTR_SR_AXES),
+					dataCell.getParaStringValue(RSeqReshapeComponent.ATTR_SR_CLASSES),
+					dataCell.getParaStringValue(RSeqReshapeComponent.ATTR_SR_PYTHON));
+		} else if (RDataComponent.TYPE_DATA_MODEL_KERASPREP.equals(dataCell.getKey())) {
+			// the prepared frame is read from the file the cell points at
+			dataCom = new RKerasPrepComponent(dataCell.getKey(),
+					dataCell.getParaStringValue(RKerasPrepComponent.ATTR_KP_LOCATION),
+					dataCell.getParaStringValue(RKerasPrepComponent.ATTR_KP_DATA_NAME),
+					dataCell.getParaStringValue(RKerasPrepComponent.ATTR_KP_COL_NAMES),
+					dataCell.getParaStringValue(RKerasPrepComponent.ATTR_KP_ENCODE),
+					dataCell.getParaStringValue(RKerasPrepComponent.ATTR_KP_SEPARATION));
+		} else if (RDataComponent.TYPE_DATA_MODEL_KERASSPLIT.equals(dataCell.getKey())) {
+			dataCom = new RKerasSplitComponent(dataCell.getKey(),
+					dataCell.getParaStringValue(RKerasSplitComponent.ATTR_KS_INPUT),
+					dataCell.getParaStringValue(RKerasSplitComponent.ATTR_KS_TARGET),
+					dataCell.getParaStringValue(RKerasSplitComponent.ATTR_KS_RATIO),
+					dataCell.getParaStringValue(RKerasSplitComponent.ATTR_KS_SEED),
+					dataCell.getParaStringValue(RKerasSplitComponent.ATTR_KS_PYTHON));
 		} else if (RDataComponent.TYPE_DATA_MODEL_TSBUILD.equals(dataCell.getKey())) {
 			// the input frame is wired by RHelper at dispatch time (properties.getDataParaName())
 			dataCom = new RTSBuildComponent(dataCell.getKey(),

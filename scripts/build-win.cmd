@@ -53,16 +53,26 @@ call "%~f0" package || exit /b 1
 rem USER DATA GUARD - user flows live in the image at rmflow\My Flows; a rebuild
 rem must never destroy them (2026-11-19: a rebuild reset the human's configured
 rem alumni.rmls to the pristine demo - close-out incident). Back up every
-rem user flow first, restore after staging, stage demo files only when absent.
+rem user flow first, restore after staging. A file that is byte-identical to
+rem the demo flow of the same name is a copy an earlier build seeded into
+rem My Flows, not the user's own work - it is dropped from the backup.
 set "RML_FLOW_BACKUP=%TEMP%\rml-user-flows"
 if exist dist\RMLStudio\rmflow\"My Flows"\*.rmls (
     if exist "%RML_FLOW_BACKUP%" rmdir /s /q "%RML_FLOW_BACKUP%"
     mkdir "%RML_FLOW_BACKUP%"
-    copy /y dist\RMLStudio\rmflow\"My Flows"\*.rmls "%RML_FLOW_BACKUP%" >nul
+    for %%f in ("dist\RMLStudio\rmflow\My Flows\*.rmls") do (
+        fc /b "%%f" "demo\flows\%%~nxf" >nul 2>&1 || copy /y "%%f" "%RML_FLOW_BACKUP%\" >nul
+    )
+)
+rem the app must be closed before the image is removed: deleting first and
+rem checking afterwards leaves a half-deleted image behind
+tasklist /fi "IMAGENAME eq RMLStudio.exe" 2>nul | findstr /i "RMLStudio.exe" >nul && (
+    echo [build-win] RMLStudio.exe is running - close the app and retry.
+    exit /b 1
 )
 if exist dist\RMLStudio rmdir /s /q dist\RMLStudio
 if exist dist\RMLStudio (
-    echo [build-win] dist\RMLStudio is in use - close RMLStudio.exe and retry.
+    echo [build-win] dist\RMLStudio could not be removed - close RMLStudio.exe and retry.
     exit /b 1
 )
 rem stage a clean runtime layout — --input . would copy the whole project
@@ -84,9 +94,13 @@ rem jar (src/main/resources/themes), so only demo content and the editable
 rem logging config are staged here.
 xcopy /e /i /y demo dist\RMLStudio\demo >nul || exit /b 1
 xcopy /e /i /y config dist\RMLStudio\config >nul || exit /b 1
+rem the console launcher rides with the image: the rebuild removes the whole
+rem image, so a launcher that only lived there would vanish on every build
+copy /y scripts\run-console.cmd dist\RMLStudio\run-console.cmd >nul || exit /b 1
 mkdir "dist\RMLStudio\rmflow\My Flows"
+rem the demo flows live in the read-only demo tree (demo/flows); "My Flows"
+rem holds the user's own flows only, so nothing is seeded into it
 if exist "%RML_FLOW_BACKUP%\*.rmls" copy /y "%RML_FLOW_BACKUP%\*.rmls" "dist\RMLStudio\rmflow\My Flows\" >nul
-for %%f in (demo\flows\*.rmls) do if not exist "dist\RMLStudio\rmflow\My Flows\%%~nxf" copy /y "%%f" "dist\RMLStudio\rmflow\My Flows\" >nul
 rem runtime logging — SystemLogger loads <root>/config/log4j.properties from
 rem the staged config/; logs/ must pre-exist for the appender
 mkdir "dist\RMLStudio\logs"
