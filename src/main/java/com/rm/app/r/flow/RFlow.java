@@ -124,9 +124,7 @@ public class RFlow {
 
 	    ret = true;
 	} finally {
-	    // the flow owns the graphics device for its whole run: close it on
-	    // every exit path, or a stopped/failed run leaks it to the next one
-	    // (no device open is not an error — the guard keeps dev.off quiet)
+	    // close the device on every exit path - a stopped or failed run must not leak it
 	    RMEngine.execute("if (exists('dev.cur') && dev.cur() > 1) dev.off()", false);
 	    try {
 		Thread.sleep(RComponent.HOLD_MS);
@@ -135,10 +133,7 @@ public class RFlow {
 	    }
 	}
 
-	// deal with result graph — the whole tail is Swing state, so it runs on
-	// the EDT: a window shown off the EDT wedged the screen mid-session.
-	// A headless run (the probe suite) has no display and skips it; the PNG
-	// file itself is still written
+	// the result graph is Swing state - shown on the EDT, skipped headless
 	if (!java.awt.GraphicsEnvironment.isHeadless()) {
 	    final String png = pngFile;
 	    final RunSession current = RHelper.activeSession();
@@ -209,10 +204,6 @@ public class RFlow {
 	return executeFlow();
 
     }
-
-    // public String getPngFile() {
-    // return
-    // }
 
     public RFlowProperties getProperties() {
 	return properties;

@@ -46,9 +46,7 @@ public class RDataCache {
 	public Integer initial(boolean force) {
 
 		synchronized (status) {
-			// a running session owns the engine: re-pointing the cache here
-			// would drive R mid-run and could substitute another flow's data
-			// component under it
+			// a running session owns the engine (SPEC-flow-sessions D5)
 			if (com.rm.app.r.RHelper.isRunActive()) {
 				cleanCache();
 				status = PROCESS_REFUSED_RUN_ACTIVE;

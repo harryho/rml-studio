@@ -117,8 +117,7 @@ public class ActionHelper {
 			try {
 				opened = RMXMLLoader.loadXML(fileName);
 			} catch (Exception e) {
-				// the stack must reach the file log — stderr is hidden under
-				// the jpackage launcher and a failed open was undebuggable
+				// the stack must reach the file log - stderr is hidden under the launcher
 				SystemLogger.fileLogger.error("open exception for " + fileName, e);
 				e.printStackTrace();
 				File file = new File(fileName);
@@ -179,11 +178,7 @@ public class ActionHelper {
 		startRun();
 	}
 
-	/**
-	 * The three-way answer to ▶ while a session runs, naming the running
-	 * flow. Swing modal — the probe drives {@link #applyRunDecision}
-	 * directly.
-	 */
+	/** The three-way ▶-while-running answer; the probe drives {@link #applyRunDecision} directly. */
 	public static int decideRunAction() {
 		RunSession running = RHelper.activeSession();
 		String name = running == null ? "another flow" : running.flowName;
@@ -208,8 +203,7 @@ public class ActionHelper {
 					+ "\" as queued — it starts when the current run ends.");
 		} else if (decision == RUN_STOP_AND_RUN) {
 			RHelper.stopReasearchFlow();
-			// the run must actually leave the engine before this flow starts
-			// — waiting happens off the EDT so the window stays alive
+			// wait off the EDT for the run to leave the engine
 			Thread waiter = new Thread(new Runnable() {
 				public void run() {
 					long deadline = System.currentTimeMillis() + 10 * 60 * 1000L;
@@ -278,11 +272,7 @@ public class ActionHelper {
 		}
 	}
 
-	/**
-	 * The data-cell dialogs need the R engine to list a dataset's variables;
-	 * while a session runs the engine belongs to the run, so the dialogs are
-	 * refused rather than freezing the window behind a locked engine call.
-	 */
+	/** Data-cell dialogs need the engine to list variables - refused mid-run. */
 	public static boolean dataDialogAllowed() {
 		return !RHelper.isRunActive();
 	}

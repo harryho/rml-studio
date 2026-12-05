@@ -208,11 +208,7 @@ public class RMAppFocusManager extends Observable implements
 		}
 	}
 
-	/**
-	 * Re-binds the model- and cache-bound listeners after a canvas swap. A
-	 * swap of the layout cache replaces the model without firing the graph
-	 * property change this manager binds on, so the swap calls this directly.
-	 */
+	/** Re-binds the model and cache listeners after a canvas swap. */
 	public void swapModelBindings(GraphLayoutCache oldCache, GraphLayoutCache newCache) {
 		GraphModel oldModel = oldCache == null ? null : oldCache.getModel();
 		GraphModel newModel = newCache == null ? null : newCache.getModel();

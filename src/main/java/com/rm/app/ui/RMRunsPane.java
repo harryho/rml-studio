@@ -22,10 +22,8 @@ import com.rm.app.r.RHelper;
 import com.rm.app.r.RunSession;
 
 /**
- * The runs list: every session of this application run with its state,
- * timings and outcome. Show canvas puts the session's snapshot back, Show
- * output raises its windows, Stop stops a running one, Remove discards a
- * finished one.
+ * The runs list (SPEC-flow-sessions T11a): state, timings, outcome per
+ * session, with Show canvas / Show output / Stop / Remove.
  */
 public class RMRunsPane extends JPanel {
 

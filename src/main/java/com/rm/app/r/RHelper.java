@@ -117,12 +117,7 @@ public class RHelper {
 	SESSIONS.remove(session);
     }
 
-    /**
-     * Put a session's canvas back: the snapshot re-attaches through the one
-     * swap helper (which re-binds the model listeners), then the file
-     * identity the session captured at ▶ is restored. The snapshot shows what
-     * ran, not what the file says now.
-     */
+    /** Puts the session's snapshot back - what ran, not what the file says now. */
     public static void showSession(RunSession session) {
 	if (session == null || session.snapshot == null)
 	    return;
@@ -142,12 +137,7 @@ public class RHelper {
 	    session.graphWindow.setVisible(true);
     }
 
-    /**
-     * The one canvas swap: install the new layout cache, then re-bind every
-     * model-bound listener if the swap replaced the model. Without the
-     * re-bind, undo, the status bar and the pane's scale listeners stay
-     * registered on the replaced model and go deaf.
-     */
+    /** Installs the cache and re-binds the model listeners the swap orphans. */
     public static void attachCanvasCache(org.jgraph.graph.GraphLayoutCache newCache) {
 	RMGraph graph = RMAppContext.getGraph();
 	org.jgraph.graph.GraphLayoutCache oldCache = graph.getGraphLayoutCache();
@@ -175,11 +165,7 @@ public class RHelper {
 	return name;
     }
 
-    /**
-     * Hide (never dispose) the output windows that belong to the active
-     * session — a canvas swap must leave the session's results reachable.
-     * Windows with no session behind them keep the era dispose behaviour.
-     */
+    /** Hides the active session's windows on a swap - never disposes them. */
     public static void hideCurrentOutputWindow() {
 	RunSession session = activeSession();
 	if (session != null) {
@@ -202,9 +188,7 @@ public class RHelper {
 	    session.stopRequested = true;
 	    CURRENT_FLOW.hasStopCommand = true;
 	    CURRENT_WORKER.interrupt();
-	    // isRunning stays true until the worker's finish hook runs — the
-	    // run has not left the R engine yet, and a second run must not
-	    // start while it holds it
+	    // isRunning clears only in the worker's finish hook - the run has not left the engine yet
 	}
 	return true;
     }
@@ -217,11 +201,7 @@ public class RHelper {
 	return runSession(session, flows);
     }
 
-    /**
-     * Starts one session's worker. The shared run path for ▶ (the visible
-     * canvas) and for a queued start (a scratch canvas loaded from the
-     * flow's file — the visible canvas keeps showing what the user opened).
-     */
+    /** The shared run path: ▶ runs the visible canvas, a queued start a scratch one. */
     private static boolean runSession(final RunSession session, List flows) throws Exception {
 
 	setRunningStatus();
@@ -266,8 +246,7 @@ public class RHelper {
 		}
 		if (result) {
 		    RMLogger.warn("Research flow launch successfully!");
-		    // the display windows are Swing state: created and shown on
-		    // the EDT — off-EDT window showing wedged the screen mid-run
+		    // shown on the EDT - off-EDT showing wedged the screen mid-run
 		    final TextWindow textWindow = tw;
 		    final boolean success = result;
 		    SwingUtilities.invokeLater(new Runnable() {
@@ -295,12 +274,7 @@ public class RHelper {
 	return result;
     }
 
-    /**
-     * When the running session ends, the oldest queued flow starts
-     * automatically - off-screen: the file loads onto a scratch canvas, the
-     * visible canvas keeps showing what the user is working on, and the
-     * queued run's snapshot is re-pickable from the runs list.
-     */
+    /** Picks the oldest queued flow when the running session ends (SPEC-flow-sessions T11c). */
     private static void scheduleNextQueued() {
 	RunSession pick = null;
 	for (RunSession s : SESSIONS) {

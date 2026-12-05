@@ -7,11 +7,8 @@ import com.rm.app.r.flow.output.GraphWindow;
 import com.rm.app.r.flow.output.TextWindow;
 
 /**
- * One research-flow run of this application session: the canvas exactly as it
- * stood when ▶ was pressed, the flow's path, its own output windows, its
- * state and its outcome. The canvas is free to change while the session
- * runs — the session keeps the snapshot so the user can come back to what
- * ran.
+ * One run: the canvas at ▶, the flow's path, its windows, state and outcome
+ * (SPEC-flow-sessions T11a).
  */
 public class RunSession {
 
@@ -52,7 +49,6 @@ public class RunSession {
 
 	public volatile GraphWindow graphWindow;
 
-	/** The session's output windows are package state; the pane only asks. */
 	public boolean hasOutputWindows() {
 		return textWindow != null || graphWindow != null;
 	}

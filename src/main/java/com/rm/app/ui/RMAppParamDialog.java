@@ -46,8 +46,7 @@ public class RMAppParamDialog extends JDialog {
 		}
 
 		if (compExam) {
-			// the variable list needs the R engine; while a session runs the
-			// engine belongs to the run — refuse rather than freeze
+			// the variable list needs the engine - refused mid-run (SPEC-flow-sessions D5)
 			if (!ActionHelper.dataDialogAllowed()) {
 				ActionHelper.refuseDataDialog();
 				return;

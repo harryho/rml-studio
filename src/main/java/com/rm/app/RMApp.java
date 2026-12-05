@@ -240,10 +240,8 @@ public class RMApp extends JFrame implements GraphModelListener, KeyListener,
 	protected void installListeners(JGraph graph) {
 		// Add Listeners to Graph
 		//
-		// The model-bound undo and status listeners live on the diagram pane
-		// (its own undo manager and scale hooks); this class registers no
-		// model listener of its own - the era fields here were never assigned
-		// and their null registration detonated the first edit after a swap
+		// registers no model listener - the era null listeners broke the
+		// first edit after a swap (see SPEC-flow-sessions T11a)
 		graph.getSelectionModel().addGraphSelectionListener(
 				(GraphSelectionListener) this);
 		// Listen for Delete Keystroke when the Graph has Focus
@@ -254,7 +252,6 @@ public class RMApp extends JFrame implements GraphModelListener, KeyListener,
 		graph.getSelectionModel().removeGraphSelectionListener(
 				(GraphSelectionListener) this);
 		graph.removeKeyListener(this);
-		// graph.removeMouseListener(foldingManager);
 	}
 
 	// From GraphSelectionListener Interface

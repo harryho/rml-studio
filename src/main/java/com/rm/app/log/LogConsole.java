@@ -45,7 +45,6 @@ public class LogConsole extends JScrollPane implements Logger {
 	public LogConsole() {
 		super();
 		this.setAutoscrolls(true);
-		// this.setVerticalScrollBarPolicy(JScrollPane.VERTICAL_SCROLLBAR_ALWAYS);
 		Font monospaced = new Font("Aril", Font.PLAIN, 12);
 		textPane.setFont(monospaced);
 		setViewportView(textPane);
@@ -55,9 +54,7 @@ public class LogConsole extends JScrollPane implements Logger {
 	}
 
 	private void writeToConsole(Object msg, SimpleAttributeSet set) {
-		// the document is Swing state: the run's worker thread logs too, and
-		// an off-EDT insert wedged the pane mid-session (the log froze while
-		// the run went on) — every mutation lands on the EDT
+		// the worker thread logs too - document mutation is EDT-only
 		final String line = getTime() + "  " + msg;
 		Runnable insert = new Runnable() {
 			public void run() {

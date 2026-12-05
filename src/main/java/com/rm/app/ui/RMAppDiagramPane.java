@@ -146,10 +146,7 @@ public class RMAppDiagramPane extends JScrollPane implements Printable {
 	/** Min-size/scale hook on the cache — re-bound when a swap replaces the cache. */
 	protected GraphLayoutCacheListener cacheListener;
 
-	/**
-	 * Re-binds this pane's undo, model and cache listeners after a canvas
-	 * swap replaced the model under the graph.
-	 */
+	/** Re-binds this pane's undo, model and cache listeners after a canvas swap. */
 	public void swapModelBindings(GraphLayoutCache oldCache, GraphLayoutCache newCache) {
 		GraphModel oldModel = oldCache == null ? null : oldCache.getModel();
 		GraphModel newModel = newCache == null ? null : newCache.getModel();

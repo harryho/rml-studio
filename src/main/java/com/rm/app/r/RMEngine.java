@@ -24,13 +24,7 @@ public class RMEngine {
 
 	public static RMConsole MAINRCONSOLE = null;
 
-	/**
-	 * Serialises every R round-trip: a running session's worker owns the
-	 * engine, and no EDT-side probe (a variable listing, a device query) may
-	 * interleave with its traffic. The dialogs that would need the engine
-	 * mid-run are refused upstream, so the only contention is the session
-	 * itself.
-	 */
+	/** Serialises R round-trips - a running session owns the engine. */
 	private static final Object R_LOCK = new Object();
 
 	public RMEngine() {

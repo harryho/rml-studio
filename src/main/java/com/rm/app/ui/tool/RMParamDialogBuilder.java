@@ -190,8 +190,7 @@ public class RMParamDialogBuilder {
 
 	    if (cell.getKey().equals(RDataComponent.TYPE_DATA_MODEL_SEL)
 		    || cell.getKey().equals(RDataComponent.TYPE_DATA_MODEL_IMP)) {
-		// the re-initial drives R; while a session runs the engine
-		// belongs to the run and the cache must not be re-pointed
+		// the cache must not be re-pointed mid-run (SPEC-flow-sessions D5)
 		if (com.rm.app.r.RHelper.isRunActive()) {
 		    RMLogger.warn("A research flow is running — the data cache stays as it is.");
 		} else {
