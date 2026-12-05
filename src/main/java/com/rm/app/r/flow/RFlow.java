@@ -59,8 +59,6 @@ public class RFlow {
 		RMLogger.debug("Rflow item " + i + "======> " + item.getKey());
 		reportProgress(i + 1, k);
 
-		// Notice that data has been load on cache.then not need to load it
-		// again.
 		if (RDataHelper.isDataComponent(item)) {
 		    RDataComponent dataCom = (RDataComponent) item;
 		    if (RDataCache.getIntance().isDataLoaded(dataCom)) {
@@ -73,18 +71,14 @@ public class RFlow {
 
 		StringBuffer sb = RMEngine.MAINRCONSOLE.callBackMessage;
 		RMEngine.MAINRCONSOLE.cleanCallBackMessage();
-		// handle the callback
 		if (hasError(sb.toString())) {
 		    RMLogger.error("Error found.");
 		    RMLogger.info(sb.toString());
 		    return false;
 		}
 		int callBackCode = item.handleCallBack(sb, getProperties());
-		// if the call back is from P-value,try to remove the unsuccessful
-		// variables
 		if (callBackCode == RComponent.REPROCESS && (item instanceof RPValueComponent)) {
 
-		    // just do this for MR.
 		    RPValueComponent pv = (RPValueComponent) item;
 		    List<String> errorList = pv.getFailedVar();
 		    RMLogger.debug("errorList++++++++++++++++++++++++>" + errorList);

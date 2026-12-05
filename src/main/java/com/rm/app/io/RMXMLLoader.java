@@ -155,19 +155,13 @@ public class RMXMLLoader {
 					}
 
 				}
-				// Add a Bounds Attribute to the Map
-				GraphConstants.setBounds(newAtt, new Rectangle2D.Double(
+					GraphConstants.setBounds(newAtt, new Rectangle2D.Double(
 						cell.getPosX(), cell.getPosY(), 50, 50));
-				// Make sure the cell is resized on insert
-				GraphConstants.setResize(newAtt, true);
-				// Add a nice looking gradient background
-				GraphConstants.setGradientColor(newAtt, Color.WHITE);
-				// Add a Border Color Attribute to the Map
-				GraphConstants.setBorderColor(newAtt, Color.WHITE);
-				// Add a White Background
-				GraphConstants.setBackground(newAtt, Color.white);
-				// Make Vertex Opaque
-				GraphConstants.setOpaque(newAtt, true);
+					GraphConstants.setResize(newAtt, true);
+					GraphConstants.setGradientColor(newAtt, Color.WHITE);
+					GraphConstants.setBorderColor(newAtt, Color.WHITE);
+					GraphConstants.setBackground(newAtt, Color.white);
+					GraphConstants.setOpaque(newAtt, true);
 
 				cell.getAttributes().applyMap(newAtt);
 				cells[i++] = cell;
