@@ -39,133 +39,141 @@ import com.rm.app.ui.action.ActionHelper;
 public class RMXMLLoader {
 
 	public static boolean loadXML(String fileName) throws Exception {
-		// try {
 		Object file = readFile(fileName);
-		if (file != null) {
-			RMAppContext.getGraph()
-					.setGraphLayoutCache((GraphLayoutCache) file);
-			GraphModel model = new RMModel();
-			RMCellViewFactory cellViewFactory = (RMCellViewFactory) RMAppContext.get(RMAppConst.RM_GRAPH_CELL_VIEW_FACTORY);
-			GraphLayoutCache cache = RMAppContext.getGraph()			
-					.getGraphLayoutCache();
-			cache.setFactory(cellViewFactory);			
-			Iterator iterator = cache.getVisibleSet().iterator();
-			RMAppContext.getGraph().setGraphLayoutCache(cache);
+		if (file == null) {
+			// the decoder swallows its exceptions into a listener that says
+			// nothing; a silent null here once cost a GUI gate - surface it
+			RMLogger.warn("flow decode produced nothing for " + fileName
+					+ " - the decoder's exception (if any) was logged above");
+			return false;
+		}
+		// the swap goes through the one helper so the model-bound
+		// listeners re-bind - the decoded cache carries its own model,
+		// and a plain setGraphLayoutCache would leave undo, the status
+		// bar and the pane's scale hooks deaf
+		com.rm.app.r.RHelper.attachCanvasCache((GraphLayoutCache) file);
+		int inserted = insertDecoded((GraphLayoutCache) file,
+				RMAppContext.getGraph());
+		RMLogger.info("loadXML ok: file decoded, " + inserted + " cells inserted");
+		return true;
+	}
 
-			// List list = new ArrayList();
-			Map map = new HashMap();
+	/**
+	 * Installs a decoded layout cache on the given graph: the factory goes
+	 * back on (the decoded cache's own view registry is empty until the
+	 * factory rebuilds the views from its model), every cell is prepped
+	 * (icons re-resolved against this jar, bounds restored, ports accepted)
+	 * and re-inserted so real views exist. Shared by the open path and by
+	 * the queued start's scratch canvas.
+	 */
+	public static int insertDecoded(GraphLayoutCache decoded, org.jgraph.JGraph graph) {
+		graph.setGraphLayoutCache(decoded);
+		RMCellViewFactory cellViewFactory = (RMCellViewFactory) RMAppContext
+				.get(RMAppConst.RM_GRAPH_CELL_VIEW_FACTORY);
+		if (cellViewFactory == null) {
+			cellViewFactory = new RMCellViewFactory();
+		}
+		GraphLayoutCache cache = graph.getGraphLayoutCache();
+		cache.setFactory(cellViewFactory);
 
-			Iterator iterator2 = cache.getVisibleSet().iterator();
-			Object[] cells = new Object[cache.getVisibleSet().size()];
-			int i = 0;
-			while (iterator2.hasNext()) {
-				Object object = iterator2.next();
-				if (object instanceof RMGraphCell) {
-					//
-					RMGraphCell cell = (RMGraphCell) object;
-					cell.setAllowsChildren(true);
-System.out.println("open.... "+cell.getKey());
-					AttributeMap atts = cell.getAttributes();
-					RMLogger.debug(atts);
+		Map map = new HashMap();
 
-					Set keySet = atts.keySet();
-					Set entrySet = atts.entrySet();
-					Iterator keyIterator = keySet.iterator();
-					Iterator entryIterator = entrySet.iterator();
-					Map newAtt = new HashMap();
+		Iterator iterator2 = cache.getVisibleSet().iterator();
+		Object[] cells = new Object[cache.getVisibleSet().size()];
+		int i = 0;
+		while (iterator2.hasNext()) {
+			Object object = iterator2.next();
+			if (object instanceof RMGraphCell) {
+				RMGraphCell cell = (RMGraphCell) object;
+				cell.setAllowsChildren(true);
+				AttributeMap atts = cell.getAttributes();
+				RMLogger.debug(atts);
 
-					while (keyIterator.hasNext()) {
-						String key = (String) keyIterator.next();
-						Object value = atts.get(key);
+				Set keySet = atts.keySet();
+				Iterator keyIterator = keySet.iterator();
+				Map newAtt = new HashMap();
 
-						if (GraphConstants.ICON.equals(key)) {
-							// icon = (ImageIcon) value;
-							URL url = null;
-							String strURL = value.toString();
-							if (value instanceof ImageIcon) {
-								// era files may carry the icon as a decoded
-								// ImageIcon object whose image points at the
-								// authoring machine; its description retains
-								// the original path — recover it so the icon
-								// resolves against this jar instead of being
-								// skipped as broken.
-								String desc = ((ImageIcon) value)
-										.getDescription();
-								if (desc != null && desc.trim().length() > 0) {
-									strURL = desc;
-								}
+				while (keyIterator.hasNext()) {
+					String key = (String) keyIterator.next();
+					Object value = atts.get(key);
+
+					if (GraphConstants.ICON.equals(key)) {
+						URL url = null;
+						String strURL = value.toString();
+						if (value instanceof ImageIcon) {
+							// era files may carry the icon as a decoded
+							// ImageIcon object whose image points at the
+							// authoring machine; its description retains
+							// the original path - recover it so the icon
+							// resolves against this jar instead of being
+							// skipped as broken.
+							String desc = ((ImageIcon) value)
+									.getDescription();
+							if (desc != null && desc.trim().length() > 0) {
+								strURL = desc;
 							}
-							String imgName = strURL.substring(strURL
-									.lastIndexOf("/") + 1, strURL.length());
-							String path = RMResources
-									.getString(RMAppConst.RM_COMPONENT_ICON_PATH);
-							String res = path + imgName;
-							// jar classpath roots cannot resolve leading-slash
-							// names (the era dir-rooted classpath normalized the
-							// double slash) — same treatment as RMGraphFactory.
-							if (res.startsWith("/")) {
-								res = res.substring(1);
-							}
-							url = ClassLoader.getSystemResource(res);
-							if (url == null) {
-								// era flows carry icon paths from the authoring
-								// machine; the era dir classpath matched the
-								// basename case-insensitively (NTFS), a jar is
-								// exact-match. Resolve against the real entry
-								// casing of the icon package once.
-								url = resolveIconCaseInsensitive(res);
-							}
-							if (url == null) {
-								// Jar entries are case-sensitive; era files
-								// carry mixed-case basenames (dataModel.jpg
-								// vs the jar's datamodel.jpg). A plain
-								// lowercased retry needs no CodeSource —
-								// jpackage launchers leave it unpopulated,
-								// which silently emptied the map fallback
-								// above (live evidence 2026-11-19: no WARN,
-								// icon skipped in-app).
-								url = ClassLoader.getSystemResource(res
-										.toLowerCase());
-							}
-							// }
-							if (url != null) {
-								ImageIcon analysisIcon = new ImageIcon(url);
-								GraphConstants.setIcon(newAtt, analysisIcon);
-							}
-							// an unresolvable icon must not kill the whole
-							// flow open (era ImageIcon(bad path) degraded to a
-							// broken icon without throwing).
 						}
-
+						String imgName = strURL.substring(strURL
+								.lastIndexOf("/") + 1, strURL.length());
+						String path = RMResources
+								.getString(RMAppConst.RM_COMPONENT_ICON_PATH);
+						String res = path + imgName;
+						// jar classpath roots cannot resolve leading-slash
+						// names (the era dir-rooted classpath normalized the
+						// double slash) - same treatment as RMGraphFactory.
+						if (res.startsWith("/")) {
+							res = res.substring(1);
+						}
+						url = ClassLoader.getSystemResource(res);
+						if (url == null) {
+							// era flows carry icon paths from the authoring
+							// machine; the era dir classpath matched the
+							// basename case-insensitively (NTFS), a jar is
+							// exact-match. Resolve against the real entry
+							// casing of the icon package once.
+							url = resolveIconCaseInsensitive(res);
+						}
+						if (url == null) {
+							// Jar entries are case-sensitive; era files
+							// carry mixed-case basenames (dataModel.jpg
+							// vs the jar's datamodel.jpg). A plain
+							// lowercased retry needs no CodeSource -
+							// jpackage launchers leave it unpopulated,
+							// which silently emptied the map fallback
+							// above (live evidence 2026-11-19: no WARN,
+							// icon skipped in-app).
+							url = ClassLoader.getSystemResource(res
+									.toLowerCase());
+						}
+						if (url != null) {
+							ImageIcon analysisIcon = new ImageIcon(url);
+							GraphConstants.setIcon(newAtt, analysisIcon);
+						}
+						// an unresolvable icon must not kill the whole
+						// flow open (era ImageIcon(bad path) degraded to a
+						// broken icon without throwing).
 					}
-					// Add a Bounds Attribute to the Map
+
+				}
 					GraphConstants.setBounds(newAtt, new Rectangle2D.Double(
-							cell.getPosX(), cell.getPosY(), 50, 50));
-					// Make sure the cell is resized on insert
+						cell.getPosX(), cell.getPosY(), 50, 50));
 					GraphConstants.setResize(newAtt, true);
-					// Add a nice looking gradient background
 					GraphConstants.setGradientColor(newAtt, Color.WHITE);
-					// Add a Border Color Attribute to the Map
 					GraphConstants.setBorderColor(newAtt, Color.WHITE);
-					// Add a White Background
 					GraphConstants.setBackground(newAtt, Color.white);
-					// Make Vertex Opaque
 					GraphConstants.setOpaque(newAtt, true);
 
-					cell.getAttributes().applyMap(newAtt);
-					cells[i++] = cell;
-				} else {
-					cells[i++] = object;
-				}
+				cell.getAttributes().applyMap(newAtt);
+				cells[i++] = cell;
+			} else {
+				cells[i++] = object;
 			}
-
-			RMAppContext.getGraph().getGraphLayoutCache().insert(cells);
-		
-			return true;
 		}
 
-		return false;
+		graph.getGraphLayoutCache().insert(cells);
+		return i;
 	}
+
 
 	public static InputStream getInputStream(String uri)
 			throws MalformedURLException, FileNotFoundException, IOException {
@@ -189,7 +197,8 @@ System.out.println("open.... "+cell.getKey());
 	}
 
 	public static Object readObject(InputStream in) throws Exception {
-		XMLDecoder dec = new XMLDecoder(in);
+		XMLDecoder dec = new XMLDecoder(in, null, e -> RMLogger
+				.warn("flow decode exception: " + e));
 		Object obj = null;
 		if (dec != null) {
 			obj = dec.readObject();

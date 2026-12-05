@@ -7,6 +7,13 @@ setlocal
 cd /d "%~dp0.."
 
 if not defined JAVA_HOME if exist "%USERPROFILE%\scoop\apps\temurin25-jdk\current\bin\java.exe" set "JAVA_HOME=%USERPROFILE%\scoop\apps\temurin25-jdk\current"
+REM a preset JAVA_HOME that is not JDK 25 (a developer shell pointing at an
+REM older runtime) falls back to the known Temurin 25 instead of refusing
+if defined JAVA_HOME "%JAVA_HOME%\bin\java" -version 2>&1 | findstr /c:"25." >nul
+if errorlevel 1 if exist "%USERPROFILE%\scoop\apps\temurin25-jdk\current\bin\java.exe" (
+    echo [build-win] JAVA_HOME is not JDK 25 - falling back to the scoop Temurin 25.
+    set "JAVA_HOME=%USERPROFILE%\scoop\apps\temurin25-jdk\current"
+)
 if not defined JAVA_HOME (
     echo [build-win] JAVA_HOME is not set - point it at a JDK 25 install ^(Temurin recommended^).
     exit /b 1
@@ -69,6 +76,21 @@ rem checking afterwards leaves a half-deleted image behind
 tasklist /fi "IMAGENAME eq RMLStudio.exe" 2>nul | findstr /i "RMLStudio.exe" >nul && (
     echo [build-win] RMLStudio.exe is running - close the app and retry.
     exit /b 1
+)
+rem a studio runs as RMLStudio.exe (the image launcher) or as java.exe
+rem holding the app jar (the console launcher) - catch both shapes
+set "STUDIO_RUNNING=0"
+tasklist /FI "IMAGENAME eq RMLStudio.exe" 2>nul | find /I "RMLStudio.exe" >nul && set "STUDIO_RUNNING=1"
+powershell -NoProfile -Command "if (Get-CimInstance Win32_Process -Filter \"Name='java.exe'\" | Where-Object { $_.CommandLine -like '*rmls-1.0.0-win.jar*' }) { exit 0 } else { exit 1 }" >nul 2>&1 && set "STUDIO_RUNNING=1"
+if "%STUDIO_RUNNING%"=="1" (
+    choice /C YN /N /T 20 /D Y /M "A studio is running - close it and rebuild? [Y/n (20s auto-yes)]"
+    if errorlevel 2 (
+        echo [build-win] kept the running studio - rebuild cancelled.
+        exit /b 1
+    )
+    taskkill /f /im RMLStudio.exe >nul 2>&1
+    powershell -NoProfile -Command "Get-CimInstance Win32_Process -Filter \"Name='java.exe'\" | Where-Object { $_.CommandLine -like '*rmls-1.0.0-win.jar*' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force }" >nul 2>&1
+    timeout /t 2 /nobreak >nul
 )
 if exist dist\RMLStudio rmdir /s /q dist\RMLStudio
 if exist dist\RMLStudio (

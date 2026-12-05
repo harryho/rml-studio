@@ -3,14 +3,23 @@ package com.rm.app.r;
 import java.awt.Color;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import javax.swing.SwingUtilities;
+
+import com.rm.app.RMAppConst;
 import com.rm.app.RMAppContext;
 import com.rm.app.exception.RMException;
 import com.rm.app.graph.Attribute;
+import com.rm.app.graph.RMGraph;
+import com.rm.app.graph.RMCellViewFactory;
 import com.rm.app.graph.RMGraphCell;
+import com.rm.app.graph.RMModel;
 import com.rm.app.log.RMLogger;
+import com.rm.app.log.SystemLogger;
+import com.rm.app.validate.RMFlowValidator;
 import com.rm.app.r.component.data.RDataComponent;
 import com.rm.app.r.component.data.RDataPrepareComponent;
 import com.rm.app.r.component.data.RKerasSplitComponent;
@@ -74,41 +83,155 @@ public class RHelper {
 
     public static boolean isRunning = false;
 
+    /** Every session of this application run, oldest first. */
+    private static final List<RunSession> SESSIONS = new CopyOnWriteArrayList<RunSession>();
+
+    public static List<RunSession> sessions() {
+	return SESSIONS;
+    }
+
+    /** The one running session, or null. Many finished sessions may coexist. */
+    public static RunSession activeSession() {
+	for (RunSession s : SESSIONS) {
+	    if (s.isRunning())
+		return s;
+	}
+	return null;
+    }
+
+    public static boolean isRunActive() {
+	return activeSession() != null;
+    }
+
+    public static void recordQueued(String flowName, String flowPath) {
+	SESSIONS.add(new RunSession(flowName, flowPath, null, false, null, RunSession.State.QUEUED));
+    }
+
+    public static void removeSession(RunSession session) {
+	if (session == null || !session.isFinished())
+	    return;
+	if (session.textWindow != null)
+	    session.textWindow.dispose();
+	if (session.graphWindow != null)
+	    session.graphWindow.dispose();
+	SESSIONS.remove(session);
+    }
+
+    /** Puts the session's snapshot back - what ran, not what the file says now. */
+    public static void showSession(RunSession session) {
+	if (session == null || session.snapshot == null)
+	    return;
+	attachCanvasCache(session.snapshot);
+	RMGraph graph = RMAppContext.getGraph();
+	graph.setReferXML(session.snapshotReferXML);
+	graph.setIsSaved(session.snapshotSaved);
+    }
+
+    /** Bring a session's own output windows forward. */
+    public static void showSessionOutput(RunSession session) {
+	if (session == null)
+	    return;
+	if (session.textWindow != null)
+	    session.textWindow.setVisible(true);
+	if (session.graphWindow != null)
+	    session.graphWindow.setVisible(true);
+    }
+
+    /** Installs the cache and re-binds the model listeners the swap orphans. */
+    public static void attachCanvasCache(org.jgraph.graph.GraphLayoutCache newCache) {
+	RMGraph graph = RMAppContext.getGraph();
+	org.jgraph.graph.GraphLayoutCache oldCache = graph.getGraphLayoutCache();
+	org.jgraph.graph.GraphModel oldModel = graph.getModel();
+	graph.setGraphLayoutCache(newCache);
+	org.jgraph.graph.GraphModel newModel = graph.getModel();
+	if (newModel == oldModel)
+	    return;
+	Object pane = RMAppContext.get(RMAppConst.RM_RESEARCH_FLOW_PANE);
+	if (pane instanceof com.rm.app.ui.RMAppDiagramPane)
+	    ((com.rm.app.ui.RMAppDiagramPane) pane).swapModelBindings(oldCache, newCache);
+	com.rm.app.util.RMAppFocusManager.currentGraphFocusManager
+		.swapModelBindings(oldCache, newCache);
+    }
+
+    private static String flowNameOf(RMGraph graph) {
+	String path = graph.getReferXML();
+	if (path == null || path.trim().isEmpty())
+	    return "untitled";
+	String name = path.replace('\\', '/');
+	int slash = name.lastIndexOf('/');
+	name = name.substring(slash + 1);
+	if (name.toLowerCase().endsWith(".rmls"))
+	    name = name.substring(0, name.length() - 5);
+	return name;
+    }
+
+    /** Hides the active session's windows on a swap - never disposes them. */
+    public static void hideCurrentOutputWindow() {
+	RunSession session = activeSession();
+	if (session != null) {
+	    if (CURRENT_OUTPUT_GRAGH_WINDOW != null)
+		CURRENT_OUTPUT_GRAGH_WINDOW.setVisible(false);
+	    if (CURRENT_OUTPUT_TEXT_WINDOW != null)
+		CURRENT_OUTPUT_TEXT_WINDOW.setVisible(false);
+	    return;
+	}
+	cleanCurrentOutputWindow();
+    }
+
     public static boolean stopReasearchFlow() {
-	RMLogger.debug("==========> i want to stop! " + CURRENT_FLOW.hasStopCommand);
+	RMLogger.debug("==========> i want to stop! "
+		+ (CURRENT_FLOW == null ? "null" : String.valueOf(CURRENT_FLOW.hasStopCommand)));
 	RMLogger.debug("==========> i want to stop CURRENT_WORKER =  " + CURRENT_WORKER);
 	RMLogger.debug("==========> i want to stop CURRENT_FLOW =  " + CURRENT_FLOW);
-	if (CURRENT_WORKER != null && CURRENT_FLOW != null) {
-	    if (isRunning) {
-		CURRENT_FLOW.hasStopCommand = true;
-		CURRENT_WORKER.interrupt();
-		cleanRunningStatus();
-	    }
+	RunSession session = activeSession();
+	if (CURRENT_WORKER != null && CURRENT_FLOW != null && session != null && session.isRunning()) {
+	    session.stopRequested = true;
+	    CURRENT_FLOW.hasStopCommand = true;
+	    CURRENT_WORKER.interrupt();
+	    // isRunning clears only in the worker's finish hook - the run has not left the engine yet
 	}
 	return true;
     }
 
     public static boolean runResearchFlow(List flows) throws Exception {
 
+	RMGraph runGraph = RMAppContext.getGraph();
+	RunSession session = new RunSession(flowNameOf(runGraph), runGraph.getReferXML(),
+		runGraph.getGraphLayoutCache(), runGraph.isSaved(), runGraph.getReferXML());
+	return runSession(session, flows);
+    }
+
+    /** The shared run path: ▶ runs the visible canvas, a queued start a scratch one. */
+    private static boolean runSession(final RunSession session, List flows) throws Exception {
+
 	setRunningStatus();
-	cleanCurrentOutputWindow();
+	SESSIONS.add(session);
 
 	boolean result = false;
 	if (flows == null || flows.size() == 0) {
+	    session.finish(false);
+	    session.outcome = "nothing to run";
+	    cleanRunningStatus();
 	    return result;
 	}
 	RMLogger.debug("flows:" + flows);
 	List<RFlow> rfolws = getRResearchFlow(flows);
 	RMLogger.info("Validation is ok.");
-	CURRENT_WORKER = new RMWorker(rfolws) {
+	final List<RFlow> flowList = rfolws;
+	CURRENT_WORKER = new RMWorker(flowList) {
 
 	    boolean result = false;
 
 	    public Object construct() {
-		TextWindow tw = new TextWindow();
+		boolean headless = java.awt.GraphicsEnvironment.isHeadless();
+		TextWindow tw = headless ? null : new TextWindow(session.flowName);
+		session.textWindow = tw;
 		RMLogger.warn("Research flow is running ... ");
-		for (int i = 0, k = rfolws.size(); i < k; i++) {
-		    CURRENT_FLOW = rfolws.get(i);
+		for (int i = 0, k = flowList.size(); i < k; i++) {
+		    CURRENT_FLOW = flowList.get(i);
+		    session.flow = CURRENT_FLOW;
+		    session.progressText = session.flowName + " (" + (i + 1) + "/" + k + ")";
+		    updateRunningChip();
 		    try {
 			result = CURRENT_FLOW.run();
 			if (result) {
@@ -123,14 +246,25 @@ public class RHelper {
 		}
 		if (result) {
 		    RMLogger.warn("Research flow launch successfully!");
-		    tw.display();
-		    CURRENT_OUTPUT_TEXT_WINDOW = tw;
+		    // shown on the EDT - off-EDT showing wedged the screen mid-run
+		    final TextWindow textWindow = tw;
+		    final boolean success = result;
+		    SwingUtilities.invokeLater(new Runnable() {
+			public void run() {
+			    if (textWindow != null && success) {
+				textWindow.display();
+				CURRENT_OUTPUT_TEXT_WINDOW = textWindow;
+			    }
+			}
+		    });
 		} else {
 		    RMLogger.warn("Research flow launch unsuccessfully!");
 		}
 
 		RMLogger.warn("END");
+		session.finish(result);
 		cleanRunningStatus();
+		scheduleNextQueued();
 		return result;
 	    }
 
@@ -140,16 +274,111 @@ public class RHelper {
 	return result;
     }
 
+    /** Picks the oldest queued flow when the running session ends (SPEC-flow-sessions T11c). */
+    private static void scheduleNextQueued() {
+	RunSession pick = null;
+	for (RunSession s : SESSIONS) {
+	    if (s.state == RunSession.State.QUEUED && s.flowPath != null) {
+		pick = s;
+		break;
+	    }
+	}
+	if (pick == null) {
+	    return;
+	}
+	final RunSession queued = pick;
+	Thread starter = new Thread(new Runnable() {
+	    public void run() {
+		try {
+		    Thread.sleep(600);
+		} catch (InterruptedException e) {
+		    return;
+		}
+		startQueued(queued);
+	    }
+	}, "queued-pick");
+	starter.setDaemon(true);
+	starter.start();
+    }
+
+    /** Starts a queued session from its file, on a scratch canvas. */
+    public static void startQueued(final RunSession queued) {
+	Thread starter = new Thread(new Runnable() {
+	    public void run() {
+		synchronized (RHelper.class) {
+		    if (isRunActive()) {
+			return; // a run sneaked in between the pick and the start
+		    }
+		    try {
+			Object decoded = com.rm.app.io.RMXMLLoader.readFile(queued.flowPath);
+			if (decoded == null) {
+			    queued.finish(false);
+			    queued.outcome = "file unreadable";
+			    RMLogger.warn("Queued \"" + queued.flowName
+				    + "\" failed - its file did not decode.");
+			    return;
+			}
+			RMGraph scratch = new RMGraph(new RMModel());
+			scratch.getGraphLayoutCache()
+				.setFactory(new RMCellViewFactory());
+			com.rm.app.io.RMXMLLoader.insertDecoded(
+				(org.jgraph.graph.GraphLayoutCache) decoded, scratch);
+			if (!com.rm.app.validate.RMFlowValidator
+				.isValidResearchFlow(scratch)) {
+			    queued.finish(false);
+			    queued.outcome = "invalid flow";
+			    RMLogger.warn("Queued \"" + queued.flowName
+				    + "\" failed validation and was skipped: "
+				    + com.rm.app.validate.RMFlowValidationMessage
+					    .getErrorMessage());
+			    return;
+			}
+			queued.fillSnapshot(scratch.getGraphLayoutCache(), true,
+				queued.flowPath);
+			queued.state = RunSession.State.RUNNING;
+			RMLogger.info("Queued \"" + queued.flowName
+					+ "\" starts now (off-screen).");
+			runSession(queued, RMAppContext.activeRMFlows);
+		    } catch (Exception e) {
+			queued.finish(false);
+			queued.outcome = "start failed";
+			SystemLogger.fileLogger
+				.error("queued start failed: " + queued.flowName, e);
+		    }
+		}
+	    }
+	}, "queued-starter");
+	starter.setDaemon(true);
+	starter.start();
+    }
+
+    private static void updateRunningChip() {
+	RunSession session = activeSession();
+	final String text = session == null ? "RML Studio"
+	    : "Running: " + (session.progressText.isEmpty() ? session.flowName : session.progressText);
+	SwingUtilities.invokeLater(new Runnable() {
+	    public void run() {
+		com.rm.app.ui.RMAppStatusBar.setLeftStatus(text);
+	    }
+	});
+    }
+
     public static void cleanRunningStatus() {
 	isRunning = false;
-	RMAppContext.stopButton.setBackground(new Color(204, 100, 100));
-	RMAppContext.runButton.setBackground(new Color(255, 255, 255));
+	updateRunningChip();
+	if (RMAppContext.stopButton != null)
+	    RMAppContext.stopButton.setBackground(new Color(204, 100, 100));
+	if (RMAppContext.runButton != null)
+	    RMAppContext.runButton.setBackground(new Color(255, 255, 255));
     }
 
     public static void setRunningStatus() {
 	isRunning = true;
-	RMAppContext.runButton.setBackground(new Color(204, 100, 100));
-	RMAppContext.stopButton.setBackground(new Color(255, 255, 255));
+	updateRunningChip();
+	if (RMAppContext.runButton != null)
+	    RMAppContext.runButton.setBackground(new Color(204, 100, 100));
+	if (RMAppContext.stopButton != null)
+	    RMAppContext.stopButton.setBackground(new Color(255, 255, 255));
     }
 
     private static List<RFlow> getRResearchFlow(List flows) throws Exception {

@@ -28,6 +28,21 @@ public class RMAppStatusBar extends StatusBarGraphListener implements MouseMotio
 	protected JLabel rightSideStatus;
 
 	private static Object object = new RMAppStatusBar();
+
+	/** The one instance, for the running-flow status text. */
+	private static RMAppStatusBar runningLabelHolder;
+
+	/**
+	 * The left status slot doubles as the running-flow chip while a session
+	 * runs; it returns to the product name when the last session ends.
+	 */
+	public static void setLeftStatus(String text) {
+		if (runningLabelHolder == null) {
+			runningLabelHolder = (RMAppStatusBar) object;
+		}
+		runningLabelHolder.leftSideStatus.setText(text);
+	}
+
 	/**
 	 * Constructor for GPStatusBar.
 	 * 

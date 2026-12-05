@@ -190,7 +190,12 @@ public class RMParamDialogBuilder {
 
 	    if (cell.getKey().equals(RDataComponent.TYPE_DATA_MODEL_SEL)
 		    || cell.getKey().equals(RDataComponent.TYPE_DATA_MODEL_IMP)) {
-		RDataCache.getIntance().initial(true);
+		// the cache must not be re-pointed mid-run (SPEC-flow-sessions D5)
+		if (com.rm.app.r.RHelper.isRunActive()) {
+		    RMLogger.warn("A research flow is running — the data cache stays as it is.");
+		} else {
+		    RDataCache.getIntance().initial(true);
+		}
 	    }
 
 	}

@@ -15,6 +15,8 @@ public class RDataCache {
 	public static final Integer PROCESS_NOT_INIT = 0;
 	public static final Integer PROCESS_GOING = 1;
 	public static final Integer PROCESS_DONE = 2;
+	/** A run owns the engine; the cache must not be re-pointed until it ends. */
+	public static final Integer PROCESS_REFUSED_RUN_ACTIVE = -3;
 
 	private Integer status = PROCESS_NOT_INIT;
 
@@ -44,6 +46,12 @@ public class RDataCache {
 	public Integer initial(boolean force) {
 
 		synchronized (status) {
+			// a running session owns the engine (SPEC-flow-sessions D5)
+			if (com.rm.app.r.RHelper.isRunActive()) {
+				cleanCache();
+				status = PROCESS_REFUSED_RUN_ACTIVE;
+				return status;
+			}
 			RMGraph graph = RMAppContext.getGraph();
 			List<RMGraphCell> dataComs = graph.getCurrentDataComponents();
 			if (dataComs == null || dataComs.size() == 0) {

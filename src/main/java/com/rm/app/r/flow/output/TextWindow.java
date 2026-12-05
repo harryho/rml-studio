@@ -30,7 +30,13 @@ public class TextWindow extends JFrame {
 	SimpleAttributeSet set = new SimpleAttributeSet();
 
 	public TextWindow() {
-		super("RMLS.R.Display");
+		this("RMLS.R.Display");
+	}
+
+	/** The display window of one flow — its title names the flow. */
+	public TextWindow(String flowName) {
+		super(flowName == null || flowName.isEmpty() ? "RMLS.R.Display"
+				: flowName + " — Text");
 		URL componentUrl = getClass().getClassLoader().getResource(RMAppConst.LOGO_TITLE_IMG);
 		ImageIcon componentIcon = new ImageIcon(componentUrl);
 		setIconImage(componentIcon.getImage());
