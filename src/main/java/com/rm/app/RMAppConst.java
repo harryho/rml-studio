@@ -18,6 +18,9 @@ public class RMAppConst {
 
 	public final static String RM_GRAPH = "RM_GRAPH";
 
+	/** The open flows (CAP-T11b). */
+	public final static String RM_FLOW_DOCUMENTS = "RM_FLOW_DOCUMENTS";
+
 	public final static String RM_GRAPH_MODEL = "RM_GRAPH_MODEL";
 
 	public final static String RM_MENUBAR = "RM_MENUBAR";

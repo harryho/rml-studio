@@ -82,6 +82,9 @@ public class RMAppMainPanel {
 	
 	JPanel rightPane = new JPanel();
 	RMAppContext.set(RMAppConst.RM_RIGHT_PANE, rightPane);
+	FlowDocumentManager documents = new FlowDocumentManager();
+	FlowDocumentManager.install(documents);
+	rightPane.add(new RMCanvasTabStrip(documents), BorderLayout.NORTH);
 	rightPane.setLayout(new BorderLayout());
 	// the canvas and the log pane share a draggable divider - the log pane
 	// needs room during a run and a fixed 120px south slot starved it

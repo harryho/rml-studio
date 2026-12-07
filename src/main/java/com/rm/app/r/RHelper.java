@@ -142,8 +142,22 @@ public class RHelper {
 	RMGraph graph = RMAppContext.getGraph();
 	org.jgraph.graph.GraphLayoutCache oldCache = graph.getGraphLayoutCache();
 	org.jgraph.graph.GraphModel oldModel = graph.getModel();
+	// the incoming cells, taken before the install: installing a cache whose
+	// model differs makes JGraph swap the model, and the swap wipes the
+	// cache's cell views (only the root cells are rebuilt) - the flow would
+	// arrive with no cells on the canvas
+	Object[] incoming = newCache.getVisibleSet().toArray();
 	graph.setGraphLayoutCache(newCache);
 	org.jgraph.graph.GraphModel newModel = graph.getModel();
+	if (incoming.length > 0) {
+	    com.rm.app.graph.RMCellViewFactory factory =
+		(com.rm.app.graph.RMCellViewFactory) RMAppContext
+			.get(RMAppConst.RM_GRAPH_CELL_VIEW_FACTORY);
+	    if (factory != null) {
+		newCache.setFactory(factory);
+		newCache.insert(incoming);
+	    }
+	}
 	if (newModel == oldModel)
 	    return;
 	Object pane = RMAppContext.get(RMAppConst.RM_RESEARCH_FLOW_PANE);
@@ -206,6 +220,14 @@ public class RHelper {
 
 	setRunningStatus();
 	SESSIONS.add(session);
+	// the document in front is the one that runs - it is locked while the
+	// run holds the engine
+	com.rm.app.ui.FlowDocumentManager documents =
+		com.rm.app.ui.FlowDocumentManager.manager();
+	if (documents != null && documents.active() != null) {
+		documents.lock(documents.active());
+		session.document = documents.active();
+	}
 
 	boolean result = false;
 	if (flows == null || flows.size() == 0) {
@@ -263,6 +285,9 @@ public class RHelper {
 
 		RMLogger.warn("END");
 		session.finish(result);
+		if (documents != null && session.document != null) {
+			documents.unlock(session.document);
+		}
 		cleanRunningStatus();
 		scheduleNextQueued();
 		return result;

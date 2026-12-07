@@ -180,7 +180,7 @@ public class RMAppFileAction extends RMAppAction {
 			} else if (getActionObjectName().equals(NAME_SAVEAS)) {
 				doSaveAsAction(event);
 			} else if (getActionObjectName().equals(NAME_CLOSE)) {
-				this.doNewFlowAction(event);
+				this.doCloseFlowAction(event);
 			} else if (getActionObjectName().equals(NAME_OPEN)) {
 				doOpenFile(event);
 			} else if (getActionObjectName().equals(NAME_OPENFILE)) {
@@ -228,6 +228,17 @@ public class RMAppFileAction extends RMAppAction {
 	 * @param event
 	 * @throws Exception
 	 */
+	/** Close closes the flow in front (asking when it has unsaved edits). */
+	private void doCloseFlowAction(ActionEvent event) throws Exception {
+		com.rm.app.ui.FlowDocumentManager documents =
+				com.rm.app.ui.FlowDocumentManager.manager();
+		if (documents != null && documents.active() != null) {
+			documents.closeDocument(documents.active());
+			return;
+		}
+		doNewFlowAction(event);
+	}
+
 	private void doNewFlowAction(ActionEvent event) throws Exception {
 		RMGraph graph = getPermanentFocusOwnerGraph();
 		if (graph == null) {

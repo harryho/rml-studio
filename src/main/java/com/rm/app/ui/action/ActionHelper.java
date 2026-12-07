@@ -34,6 +34,8 @@ import com.rm.app.log.SystemLogger;
 import com.rm.app.r.RHelper;
 import com.rm.app.r.RMEngine;
 import com.rm.app.r.RunSession;
+import com.rm.app.ui.FlowDocument;
+import com.rm.app.ui.FlowDocumentManager;
 import com.rm.app.ui.RMAppParamDialog;
 import com.rm.app.ui.tool.RMFlowTreeHelper;
 import com.rm.app.ui.tool.RMFlowTreeNode;
@@ -56,11 +58,30 @@ public class ActionHelper {
 	public static boolean doSaveAction() throws Exception {
 
 		RMGraph graph = RMAppContext.getGraph();
+		FlowDocumentManager documents = FlowDocumentManager.manager();
+		FlowDocument doc = documents == null ? null : documents.active();
 
 		boolean ret = false;
 		RMLogger.debug("xml : " + graph.getReferXML());
 		RMLogger.debug("isSaved : " + graph.isSaved());
 		RMLogger.debug("isEmpty : " + graph.isEmpty());
+		if (documents != null && doc != null) {
+			// a demo or untitled document saves elsewhere (My Flows)
+			String target = documents.saveTarget(doc);
+			if (target == null) {
+				if (!graph.isEmpty()) {
+					doSaveAsAction();
+					ret = true;
+				}
+				return ret;
+			}
+			if (!graph.isSaved()) {
+				ret = RMXMLSaver.saveToXML(target);
+				documents.savedAs(doc, target);
+				RMLogger.info("Save to " + target);
+			}
+			return ret;
+		}
 		if (null == graph.getReferXML() && !graph.isEmpty()) {
 			doSaveAsAction();
 		} else if (null != graph.getReferXML() && !graph.isSaved()) {
@@ -80,6 +101,10 @@ public class ActionHelper {
 				RMAppContext.rmMyFlowPath), saveChooser);
 		if (null != fileName) {
 			RMXMLSaver.saveToXML(fileName);
+			FlowDocumentManager documents = FlowDocumentManager.manager();
+			if (documents != null && documents.active() != null) {
+				documents.savedAs(documents.active(), fileName);
+			}
 			RMLogger.info("Save to " + fileName + " successfully!");
 		}
 
@@ -114,6 +139,10 @@ public class ActionHelper {
 			}
 
 			RHelper.hideCurrentOutputWindow();
+			FlowDocumentManager documents = FlowDocumentManager.manager();
+			if (documents != null) {
+				documents.captureActive();
+			}
 			try {
 				opened = RMXMLLoader.loadXML(fileName);
 			} catch (Exception e) {
@@ -133,8 +162,12 @@ public class ActionHelper {
 
 			}
 			if (opened) {
-				RMAppContext.getGraph().setReferXML(fileName);
-				RMAppContext.getGraph().setIsSaved(true);
+				if (documents != null) {
+					documents.openLoaded(fileName, true);
+				} else {
+					RMAppContext.getGraph().setReferXML(fileName);
+					RMAppContext.getGraph().setIsSaved(true);
+				}
 				RMLogger.info("Open " + fileName);
 			} else {
 				JOptionPane.showMessageDialog(RMAppContext.getRMApp(),
@@ -159,10 +192,17 @@ public class ActionHelper {
 		CellViewFactory cellViewFactory = new DefaultCellViewFactory();
 		GraphLayoutCache layoutCache = new GraphLayoutCache(model,
 				cellViewFactory, true);
-		graph.setGraphLayoutCache(layoutCache);
+		FlowDocumentManager documents = FlowDocumentManager.manager();
+		if (documents != null) {
+			documents.captureActive();
+		}
+		RHelper.attachCanvasCache(layoutCache);
 		graph.setIsSaved(false);
 		graph.setReferXML(file);
 		RHelper.hideCurrentOutputWindow();
+		if (documents != null) {
+			documents.newDocument();
+		}
 	}
 
 	/** Decision codes for ▶ pressed while a session is running. */
@@ -291,6 +331,11 @@ public class ActionHelper {
 	}
 
 	public static boolean confirmSaveCurrentFlow(String msg) throws Exception {
+		FlowDocumentManager documents = FlowDocumentManager.manager();
+		if (documents != null) {
+			// every unsaved flow asks before the application leaves
+			return documents.confirmExit();
+		}
 		RMGraph graph = RMAppContext.getGraph();
 		if (!graph.isSaved()) {
 			int returnCode = JOptionPane.showConfirmDialog(RMAppContext

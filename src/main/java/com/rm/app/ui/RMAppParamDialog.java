@@ -37,6 +37,13 @@ public class RMAppParamDialog extends JDialog {
 	}
 
 	public RMAppParamDialog(RMGraphCell cell) throws Exception {
+		if (FlowDocumentManager.isLocked()) {
+			// the flow in front is running - its cells are a view
+			JOptionPane.showMessageDialog(null,
+					"This flow is running - its components cannot be edited.",
+					"A research flow is running", JOptionPane.INFORMATION_MESSAGE);
+			return;
+		}
 		String key = cell.getKey();
 		boolean compExam = false;
 		for (int i = 0; i < compsToBeExam.length; i++) {

@@ -73,6 +73,10 @@ public class RMMarqueeHandler extends BasicMarqueeHandler {
 
 	// Display PopupMenu or Remember Start Location and First Port
 	public void mousePressed(final MouseEvent e) {
+		if (com.rm.app.ui.FlowDocumentManager.isLocked()) {
+			// the flow in front is running - its canvas is a view
+			return;
+		}
 		// If Right Mouse Button
 		if (SwingUtilities.isRightMouseButton(e)) {
 			// Find Cell in Model Coordinates

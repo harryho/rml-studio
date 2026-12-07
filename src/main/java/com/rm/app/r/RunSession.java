@@ -49,6 +49,9 @@ public class RunSession {
 
 	public volatile GraphWindow graphWindow;
 
+	/** The open flow this session runs on (locked while it runs). */
+	public volatile com.rm.app.ui.FlowDocument document;
+
 	public boolean hasOutputWindows() {
 		return textWindow != null || graphWindow != null;
 	}
@@ -111,6 +114,7 @@ public class RunSession {
 	@Override
 	public String toString() {
 		return flowName + " — " + state.name().toLowerCase()
-				+ (progressText.isEmpty() ? "" : " · " + progressText);
+				+ (progressText.isEmpty() ? "" : " · " + progressText)
+				+ (document != null && document.locked ? " [locked]" : "");
 	}
 }

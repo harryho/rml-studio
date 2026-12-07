@@ -63,6 +63,10 @@ public class RMGraphDropTargetAdapter implements DropTargetListener, MouseMotion
     }
 
     public void mouseDragged(MouseEvent e) {
+	if (com.rm.app.ui.FlowDocumentManager.isLocked()) {
+	    // the flow in front is running - its canvas is a view
+	    return;
+	}
 	if (e.getSource() instanceof JTree) {
 
 	    JTree tree = (JTree) e.getSource();
